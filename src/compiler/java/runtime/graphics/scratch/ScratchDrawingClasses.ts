@@ -51,7 +51,8 @@ export class ScratchDrawingClass extends ObjectClass {
         }
         drawingFinite(...x, ...y);
         const points = x.flatMap((value, i) => [value, -y[i]]);
-        this.group.addChild(new PIXI.Graphics().poly(points).fill(color._get() & 0xffffff));
+        // a colour's alpha shows, as on the desktop (Color(r, g, b, alpha))
+        this.group.addChild(new PIXI.Graphics().poly(points).fill({ color: color._get() & 0xffffff, alpha: (color.a ?? 255) / 255 }));
     }
     _rectangle(x: number, y: number, width: number, height: number, color: ScratchColorClass) {
         this.dimensions(x, y, width, height);

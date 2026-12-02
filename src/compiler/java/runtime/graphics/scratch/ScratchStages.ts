@@ -67,6 +67,8 @@ export function beginScratchStages(world: IWorld): boolean {
     if (registryWorld === world) return false;
     endTransition(false);
     active = undefined;
+    pausedUnder = undefined; // the old run's dim went with its app
+    pauseDim = undefined;
     registryWorld = world;
     startPreRender(world);
     return true;
@@ -163,9 +165,73 @@ export function scratchStageTransitioning(): boolean {
 
 export function setActiveScratchStage(stage: IScratchStageLike | undefined): void {
     if (!stage || stage === active) return;
+    // a pause menu goes away with the stage it paused, unless that one comes back
+    endPause();
     active?._deactivate();
     active = stage;
     stage._activate();
+}
+
+// ---- pause menus (7.0's Stage.pauseWith) ----
+
+let pausedUnder: IScratchStageLike | undefined;
+let pauseDim: PIXI.Graphics | undefined;
+
+/** What a pause menu's background becomes on the desktop (DrawList.PAUSE_DIM: 0x99 black). */
+const PAUSE_DIM_ALPHA = 0x99 / 255;
+
+/**
+ * Pauses the stage on screen under `menu`, as upstream's Game.pauseWith: only
+ * the menu runs and hears input from now on. The paused stage stays on screen
+ * underneath, standing still, with its background colour, and a darkening
+ * layer between it and the menu (a backdrop of the menu's covers both).
+ *
+ * @returns why it cannot be done, or undefined when it was
+ */
+export function pauseScratchStageWith(paused: IScratchStageLike, menu: IScratchStageLike | undefined): string | undefined {
+    if (!menu || menu === paused) return "pauseWith needs another stage as the menu.";
+    if (active !== paused) return "Only the stage on screen can be paused.";
+    if (pausedUnder) return "A pause menu is open already.";
+    paused._deactivate();
+    pausedUnder = paused;
+    const app = registryWorld?.app;
+    const root = rootOf(paused);
+    if (app) {
+        if (root) {
+            app.stage.addChildAt(root, 0);
+            root.visible = true;
+        }
+        pauseDim = new PIXI.Graphics().rect(-100000, -100000, 200000, 200000).fill({ color: 0, alpha: PAUSE_DIM_ALPHA });
+        app.stage.addChildAt(pauseDim, root ? 1 : 0);
+    }
+    active = menu;
+    menu._activate();
+    // the renderer's background is the paused stage's colour, not the menu's
+    (paused as any).applyBgColor?.();
+    return undefined;
+}
+
+/** Closes `menu` if it is the open pause menu: the paused stage runs on. */
+export function closeScratchPauseMenu(menu: IScratchStageLike): void {
+    if (!pausedUnder || active !== menu) return;
+    setActiveScratchStage(pausedUnder);
+}
+
+/** The stage paused under `menu`, or undefined when `menu` is no open pause menu. */
+export function scratchStagePausedUnder(menu: IScratchStageLike): IScratchStageLike | undefined {
+    return active === menu ? pausedUnder : undefined;
+}
+
+function endPause() {
+    const paused = pausedUnder;
+    pausedUnder = undefined;
+    pauseDim?.destroy();
+    pauseDim = undefined;
+    const root = rootOf(paused);
+    if (root) {
+        root.visible = false;
+        root.removeFromParent();
+    }
 }
 
 /**

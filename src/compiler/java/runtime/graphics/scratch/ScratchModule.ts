@@ -12,6 +12,8 @@ import { LayerEnum } from "./LayerEnum";
 import { MouseCodeEnum } from "./MouseCodeEnum";
 import { RotationStyleEnum } from "./RotationStyleEnum";
 import { GamepadButtonEnum, GamepadListenerInterface, GamepadStickEnum, GamepadTriggerEnum, ScratchGamepadClass } from "./ScratchGamepadClasses";
+import { ActionListenerInterface, GamepadAxisEnum, ScratchActionsClass } from "./ScratchActionsClasses";
+import { ScratchButtonClass, ScratchChoiceClass, ScratchSliderClass, ScratchToggleClass, ScratchWidgetClass } from "./ScratchUiClasses";
 import { ScratchBoundsClass } from "./ScratchBoundsClass";
 import { ScratchCameraClass } from "./ScratchCameraClass";
 import { ScratchClockClass } from "./ScratchClockClass";
@@ -69,10 +71,14 @@ export class ScratchModule extends JavaLibraryModule implements ScratchListFlavo
             KeyCodeEnum, MouseCodeEnum, RotationStyleEnum, LayerEnum, TextAlignEnum, TextStyleEnum,
             TransitionEnum,
             // the gamepad extension, org.openpatch.scratch.gamepad
-            GamepadButtonEnum, GamepadStickEnum, GamepadTriggerEnum,
+            GamepadButtonEnum, GamepadStickEnum, GamepadTriggerEnum, GamepadAxisEnum,
+            // the actions extension, org.openpatch.scratch.actions
+            ActionListenerInterface, ScratchActionsClass,
+            // the ui extension, org.openpatch.scratch.ui (after DrawingSprite, which it extends)
             BooleanSupplierInterface,
             SupplierInterface, AutoCloseableInterface, GamepadListenerInterface,
             ScratchDrawingClass, ScratchDrawingSpriteClass, ScratchBitmapTextClass, ScratchSoundPlaybackClass,
+            ScratchWidgetClass, ScratchButtonClass, ScratchToggleClass, ScratchSliderClass, ScratchChoiceClass,
             ScratchIOExceptionClass, ScratchSaveDataClass,
             ScratchOperatorsClass, ScratchRandomClass, ScratchClockClass, ScratchGamepadClass,
             ScratchHtmlColorClass, ScratchExceptionClass,
@@ -115,6 +121,10 @@ export class ScratchModule extends JavaLibraryModule implements ScratchListFlavo
             ["org", "openpatch", "scratch", "*"],
             // the gamepad extension
             ["org", "openpatch", "scratch", "gamepad", "*"],
+            // the actions extension
+            ["org", "openpatch", "scratch", "actions", "*"],
+            // the ui extension
+            ["org", "openpatch", "scratch", "ui", "*"],
             ["java", "lang", "AutoCloseable"],
             ["org", "openpatch", "scratch", "drawing", "*"],
             ["org", "openpatch", "scratch", "save", "*"],

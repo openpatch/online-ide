@@ -7,6 +7,8 @@ import { IWorld } from "../IWorld";
 import { ScratchStageClass } from "./ScratchStageClass";
 import { scratchStageTransitioning, setActiveScratchStage, transitionToScratchStage } from "./ScratchStages";
 import { currentScratchStage, desktopOnly, desktopOnlyValue } from "./ScratchUnsupported";
+import { isMusicPlaying, playMusic, setMusicVolume, stopMusic } from "./ScratchMusic";
+import { getMusicGroupVolume, getSoundGroupVolume, setSoundGroupVolume } from "./ScratchSounds";
 import { getFrameSmoothing, isPixelArt, isSmoothPixelArt, setFrameSmoothing, setPixelArt } from "./ScratchPixelArt";
 import { SRC } from "./ScratchLibraryComments";
 import { scratchBrowserVersion } from './ScratchCompatibility';
@@ -64,11 +66,22 @@ export class ScratchWindowClass extends ObjectClass {
         { type: "method", signature: "void exit()", native: ScratchWindowClass.prototype._exit, comment: SRC.windowExitComment },
         { type: "method", signature: "void whenExits()", java: ScratchWindowClass.prototype._mj$whenExits$void$, comment: SRC.windowWhenExitsComment },
 
+        { type: "method", signature: "void playMusic(string path)", native: ScratchWindowClass.prototype._playMusic, comment: SRC.windowPlayMusicComment },
+        { type: "method", signature: "void playMusic(string path, double seconds)", native: ScratchWindowClass.prototype._playMusicFade, comment: SRC.windowPlayMusicFadeComment },
+        { type: "method", signature: "void stopMusic()", native: ScratchWindowClass.prototype._stopMusic, comment: SRC.windowStopMusicComment },
+        { type: "method", signature: "boolean isMusicPlaying()", native: ScratchWindowClass.prototype._isMusicPlaying, comment: SRC.windowIsMusicPlayingComment },
+        { type: "method", signature: "void setMusicVolume(double volume)", native: ScratchWindowClass.prototype._setMusicVolume, comment: SRC.windowSetMusicVolumeComment },
+        { type: "method", signature: "double getMusicVolume()", native: ScratchWindowClass.prototype._getMusicVolume, comment: SRC.windowGetMusicVolumeComment },
+        { type: "method", signature: "void setSoundVolume(double volume)", native: ScratchWindowClass.prototype._setSoundVolume, comment: SRC.windowSetSoundVolumeComment },
+        { type: "method", signature: "double getSoundVolume()", native: ScratchWindowClass.prototype._getSoundVolume, comment: SRC.windowGetSoundVolumeComment },
+
         { type: "method", signature: "string getLibraryVersion()", native: ScratchWindowClass.prototype._getLibraryVersion, comment: SRC.windowGetLibraryVersionComment },
         { type: "method", signature: "string getLibraryTitle()", native: ScratchWindowClass.prototype._getLibraryTitle, comment: SRC.windowGetLibraryTitleComment },
 
         // desktop-only
         { type: "method", signature: "static void useFullScreen()", native: ScratchWindowClass.useFullScreen, comment: SRC.windowUseFullScreenComment },
+        { type: "method", signature: "void setFullScreen(boolean fullScreen)", native: ScratchWindowClass.prototype._setFullScreen, comment: SRC.windowSetFullScreenComment },
+        { type: "method", signature: "boolean isFullScreen()", native: ScratchWindowClass.prototype._isFullScreen, comment: SRC.windowIsFullScreenComment },
         { type: "method", signature: "static void usePixelArt()", native: ScratchWindowClass.usePixelArt, comment: SRC.windowUsePixelArtComment },
         { type: "method", signature: "static boolean isPixelArt()", native: ScratchWindowClass.isPixelArtStatic, comment: SRC.windowIsPixelArtComment },
         { type: "method", signature: "static void useSmoothPixelArt()", native: ScratchWindowClass.useSmoothPixelArt, comment: SRC.windowUseSmoothPixelArtComment },
@@ -233,12 +246,33 @@ export class ScratchWindowClass extends ObjectClass {
     _exit() { this.currentStage()?._exit(); }
     _mj$whenExits$void$(_t: Thread, callback: CallbackParameter): void { if (callback) callback(); }
 
+    _playMusic(path: string) { playMusic(path, 0); }
+    _playMusicFade(path: string, seconds: number) { playMusic(path, seconds); }
+    _stopMusic() { stopMusic(); }
+    _isMusicPlaying(): boolean { return isMusicPlaying(); }
+    _setMusicVolume(volume: number) { setMusicVolume(Math.max(0, Math.min(100, volume)) / 100); }
+    _getMusicVolume(): number { return getMusicGroupVolume() * 100; }
+    _setSoundVolume(volume: number) { setSoundGroupVolume(Math.max(0, Math.min(100, volume)) / 100); }
+    _getSoundVolume(): number { return getSoundGroupVolume() * 100; }
+
     _getLibraryVersion(): string { return scratchBrowserVersion; }
     _getLibraryTitle(): string { return "Scratch for Java"; }
 
     static useFullScreen() {
         desktopOnly("Window.useFullScreen()",
             "Nutze den Vollbild-Knopf der Ausgabe. / Use the output panel's fullscreen button.");
+    }
+    /**
+     * A page may only go fullscreen right after a click or key press, and
+     * learner code runs later than that, so switching stays desktop-only.
+     */
+    _setFullScreen(_fullScreen: boolean) {
+        desktopOnly("Window.setFullScreen()",
+            "Nutze den Vollbild-Knopf der Ausgabe. / Use the output panel's fullscreen button.");
+    }
+    /** Whether the page is fullscreen, e.g. by the output panel's button. */
+    _isFullScreen(): boolean {
+        return typeof document !== "undefined" && document.fullscreenElement != null;
     }
     /** Nearest-neighbour filtering keeps scaled-up pixel art sharp. */
     static usePixelArt() { setPixelArt(true); }

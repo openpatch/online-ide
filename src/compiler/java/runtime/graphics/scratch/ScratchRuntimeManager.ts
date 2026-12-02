@@ -8,7 +8,10 @@ import { InternalMouseListener, MouseEventKind } from "../MouseManager2D";
 import { KeyCodeEnum } from "./KeyCodeEnum";
 import { MouseCodeEnum } from "./MouseCodeEnum";
 import { GamepadButtonEnum } from "./ScratchGamepadClasses";
-import { GamepadEvent, diffAndDispatchGamepads, pollGamepads } from "./ScratchGamepadState";
+import { GamepadEvent, diffAndDispatchGamepads, gamepadButtonPressed, gamepadConnected, gamepadStick, gamepadTrigger, GAMEPAD_BUTTON_COUNT, GAMEPAD_PLAYERS, pollGamepads } from "./ScratchGamepadState";
+import { ActionChange, GAMEPAD_AXES, updateActions } from "./ScratchActionsState";
+import { ScratchSpriteClass } from "./ScratchSpriteClass";
+import { uiFocusHook, UiMouseEvent } from "./ScratchUiHook";
 import { activeScratchStage, isScratchStageActive } from "./ScratchStages";
 import { WeakIterableSet } from '../WeakIterableSet';
 
@@ -31,6 +34,9 @@ export interface IScratchEventReceiver {
     _mj$whenGamepadButtonPressed$void$GamepadButton?: (t: Thread, cb: any, button: GamepadButtonEnum) => void;
     _mj$whenGamepadButtonReleased$void$GamepadButton?: (t: Thread, cb: any, button: GamepadButtonEnum) => void;
     _mj$whenGamepadConnected$void$int?: (t: Thread, cb: any, player: number) => void;
+    // ActionListener hooks (the actions extension)
+    _mj$whenActionPressed$void$String?: (t: Thread, cb: any, action: StringClass) => void;
+    _mj$whenActionReleased$void$String?: (t: Thread, cb: any, action: StringClass) => void;
     _containsPoint?: (x: number, y: number) => boolean;
     /**
      * Where this receiver stands in the draw order (7.0's whenClicked only
@@ -65,6 +71,14 @@ export class ScratchRuntimeManager implements InternalMouseListener {
     private keyUpListener: KeyUpListener = (key) => this.onKeyReleased(key);
 
     lastMouseButton: number = 0;
+
+    /**
+     * Browser keys that went down since the last batch: a tap shorter than a
+     * tick still presses its action for one batch, as on the desktop.
+     */
+    private keysTapped = new Set<string>();
+    /** Mouse events since the last batch, in stage coordinates without the camera, for the widgets. */
+    private uiMice: UiMouseEvent[] = [];
 
     constructor(private interpreter: Interpreter, readonly world: IWorld) {
         const km = interpreter.keyboardManager;
@@ -200,6 +214,7 @@ export class ScratchRuntimeManager implements InternalMouseListener {
     }
 
     onKeyPressed(browserKey: string) {
+        this.keysTapped.add(browserKey);
         if (this.stageIsAsking()) return;
         // as upstream: the stage first, then its sprites from back to front
         const list = ScratchRuntimeManager.backToFront([...this.lists.keyPressed].filter(o => this.receivesInput(o)));
@@ -237,6 +252,54 @@ export class ScratchRuntimeManager implements InternalMouseListener {
     pollAndDispatchGamepads() {
         pollGamepads();
         diffAndDispatchGamepads(event => this.dispatchGamepadEvent(event));
+        // the actions extension: worked out from the same poll, as the desktop's
+        // ActionsExtension reads the controllers alongside the gamepad extension
+        const changes = updateActions(this.actionInputs());
+        this.keysTapped.clear();
+        for (const change of changes) this.dispatchActionChange(change);
+        // the ui extension: the focus of the widgets on the stage on screen
+        const stage = activeScratchStage<object>();
+        const mice = this.uiMice;
+        this.uiMice = [];
+        if (stage && uiFocusHook) uiFocusHook(stage, mice, this.interpreter);
+    }
+
+    /** What the actions read this batch: keys, mouse buttons and every controller. */
+    private actionInputs() {
+        const km = this.interpreter.keyboardManager;
+        const keys = new Map(KeyCodeEnum.values.map(k => [k.name, k.browserKeys]));
+        const buttons = Array.from({ length: GAMEPAD_BUTTON_COUNT }, (_, o) => gamepadButtonPressed(o));
+        const axes = GAMEPAD_AXES.map(() => 0);
+        for (let player = 1; player <= GAMEPAD_PLAYERS; player++) {
+            if (!gamepadConnected(player)) continue;
+            const left = gamepadStick(0, player), right = gamepadStick(1, player);
+            const pushed = [left.y, -left.y, -left.x, left.x, right.y, -right.y, -right.x, right.x,
+                gamepadTrigger(0, player), gamepadTrigger(1, player)];
+            pushed.forEach((v, o) => { axes[o] = Math.max(axes[o], v); });
+        }
+        return {
+            keys: [...keys.keys()],
+            keyDown: (name: string) => (keys.get(name) ?? []).some(k => this.keysTapped.has(k) || !!km?.isPressed(k)),
+            mouseDown: (name: string) => ScratchSpriteClass.mouseDown
+                && MouseCodeEnum.values.find(m => m.name === name)?.button === this.lastMouseButton,
+            buttons,
+            axes,
+        };
+    }
+
+    /** An action started or ended: the ActionListeners of the stage on screen hear it. */
+    private dispatchActionChange(change: ActionChange) {
+        const receivers = [...this.lists.gamepad].filter(o => this.receivesInput(o) && (change.pressed
+            ? o._mj$whenActionPressed$void$String : o._mj$whenActionReleased$void$String));
+        if (receivers.length === 0) return;
+        const t = this.interpreter.scheduler.createThread(change.pressed
+            ? "scratch whenActionPressed" : "scratch whenActionReleased");
+        const action = new StringClass(change.action);
+        for (const obj of receivers) {
+            if (change.pressed) obj._mj$whenActionPressed$void$String!(t, undefined, action);
+            else obj._mj$whenActionReleased$void$String!(t, undefined, action);
+        }
+        t.state = ThreadState.running;
     }
 
     /**
@@ -277,6 +340,9 @@ export class ScratchRuntimeManager implements InternalMouseListener {
 
     // ---- mouse ----
     onMouseEvent(kind: MouseEventKind, x: number, y: number): void {
+        // widgets sit on the UI layer: stage coordinates without the camera
+        const uiKind = kind === "mousemove" ? "move" : kind === "mousedown" ? "press" : kind === "mouseup" ? "release" : undefined;
+        if (uiKind) this.uiMice.push({ kind: uiKind, x: x - this.world.width / 2, y: this.world.height / 2 - y });
         if (kind === "mousemove") { this.fireMouseMoved(x, y); return; }
         // 7.0, as in Scratch: the click counts the moment the button goes DOWN
         if (kind !== "mousedown") return;

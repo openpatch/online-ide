@@ -2806,6 +2806,254 @@ export class SRC {
         "de": "Nur in der Desktop-Version: startet im Vollbild",
         "en": "Only in the desktop version: starts in fullscreen",
     });
+    static gamepadAxisClassComment = () => lm({
+        "de": "Eine Richtung eines Sticks oder ein Trigger: wie weit gedrückt, von 0 bis 1",
+        "en": "One direction of a stick, or a trigger: how far it is pushed, from 0 to 1",
+    });
+    static actionListenerClassComment = () => lm({
+        "de": "Bühne oder Figur erfahren, wann eine Aktion beginnt und endet",
+        "en": "A stage or sprite is told when an action starts and ends",
+    });
+    static actionWhenPressedComment = () => lm({
+        "de": "Wird aufgerufen, wenn eine Aktion beginnt",
+        "en": "Called when an action starts",
+    });
+    static actionWhenReleasedComment = () => lm({
+        "de": "Wird aufgerufen, wenn eine Aktion endet",
+        "en": "Called when an action ends",
+    });
+    static actionsClassComment = () => lm({
+        "de": "Benannte Aktionen statt einzelner Tasten: Tasten, Maustasten und Controller an eine Aktion wie \"jump\" binden",
+        "en": "Named actions instead of single keys: bind keys, mouse buttons and controllers to an action like \"jump\"",
+    });
+    static actionsBindComment = () => lm({
+        "de": "Bindet Tasten oder Knöpfe an eine Aktion, zusätzlich zu den schon gebundenen",
+        "en": "Binds keys or buttons to an action, in addition to those bound already",
+    });
+    static actionsUnbindComment = () => lm({
+        "de": "Entfernt eine Aktion mit allem, was an sie gebunden ist",
+        "en": "Removes an action and everything bound to it",
+    });
+    static actionsIsPressedComment = () => lm({
+        "de": "Gibt zurück, ob die Aktion gedrückt ist",
+        "en": "Returns whether the action is pressed",
+    });
+    static actionsGetValueComment = () => lm({
+        "de": "Gibt zurück, wie weit die Aktion gedrückt ist (0 bis 1; Sticks auch dazwischen)",
+        "en": "Returns how far the action is pressed (0 to 1; sticks anything between)",
+    });
+    static actionsGetAxisComment = () => lm({
+        "de": "Eine Richtung aus zwei gegensätzlichen Aktionen, von -1 bis 1, z. B. getAxis(\"left\", \"right\")",
+        "en": "One direction from two opposite actions, from -1 to 1, e.g. getAxis(\"left\", \"right\")",
+    });
+    static actionsIsUsingGamepadComment = () => lm({
+        "de": "Gibt zurück, ob zuletzt ein Controller benutzt wurde",
+        "en": "Returns whether a controller was used last",
+    });
+    static actionsGetBindingNameComment = () => lm({
+        "de": "Der Name der Taste oder des Knopfs für eine Aktion, passend zum benutzten Gerät",
+        "en": "The name of the key or button for an action, for the device in use",
+    });
+    static actionsRebindComment = () => lm({
+        "de": "Die nächste gedrückte Taste oder der nächste Knopf wird an die Aktion gebunden; Escape bricht ab",
+        "en": "The next key or button pressed is bound to the action; Escape cancels",
+    });
+    static actionsIsRebindingComment = () => lm({
+        "de": "Gibt zurück, ob auf eine neue Taste gewartet wird",
+        "en": "Returns whether a new key is being waited for",
+    });
+    static actionsCancelRebindComment = () => lm({
+        "de": "Wartet nicht mehr auf eine neue Taste",
+        "en": "Stops waiting for a new key",
+    });
+    static actionsResetBindingsComment = () => lm({
+        "de": "Vergisst die Wahl des Spielers: alle Aktionen wie im Code gebunden",
+        "en": "Forgets the player's choices: every action as bound in the code",
+    });
+    static actionsSaveBindingsComment = () => lm({
+        "de": "Speichert die Wahl des Spielers unter der ID des Spiels",
+        "en": "Saves the player's choices under the game's ID",
+    });
+    static actionsLoadBindingsComment = () => lm({
+        "de": "Lädt die gespeicherte Wahl des Spielers",
+        "en": "Loads the player's saved choices",
+    });
+    static stagePauseWithComment = () => lm({
+        "de": "Pausiert diese Bühne unter einem Menü: nur das Menü läuft, über der abgedunkelten Bühne, bis es mit close() schließt",
+        "en": "Pauses this stage under a menu: only the menu runs, over the darkened stage, until it closes with close()",
+    });
+    static stageCloseComment = () => lm({
+        "de": "Schließt dieses Pausenmenü: die pausierte Bühne läuft weiter",
+        "en": "Closes this pause menu: the paused stage runs on",
+    });
+    static stageGetPausedStageComment = () => lm({
+        "de": "Gibt die Bühne zurück, die dieses Pausenmenü pausiert hat, sonst null",
+        "en": "Returns the stage this pause menu paused, or null",
+    });
+    static widgetClassComment = () => lm({
+        "de": "Was jedes Bedienelement hat: eine Fläche mit Beschriftung auf der UI-Ebene und den Fokus",
+        "en": "What every widget has: a panel with a label on the UI layer, and the focus",
+    });
+    static widgetSetLabelComment = () => lm({
+        "de": "Setzt die Beschriftung",
+        "en": "Sets the label",
+    });
+    static widgetGetLabelComment = () => lm({
+        "de": "Gibt die Beschriftung zurück",
+        "en": "Returns the label",
+    });
+    static widgetSetBackgroundColorComment = () => lm({
+        "de": "Setzt die Farbe der Fläche",
+        "en": "Sets the panel's colour",
+    });
+    static widgetSetFocusColorComment = () => lm({
+        "de": "Setzt die Farbe von Rahmen und Hervorhebung im Fokus",
+        "en": "Sets the colour of the focus ring and highlight",
+    });
+    static widgetSetTextColorComment = () => lm({
+        "de": "Setzt die Farbe der Beschriftung",
+        "en": "Sets the label's colour",
+    });
+    static widgetFocusComment = () => lm({
+        "de": "Gibt diesem Bedienelement den Fokus",
+        "en": "Gives this widget the focus",
+    });
+    static widgetIsFocusedComment = () => lm({
+        "de": "Gibt zurück, ob dieses Bedienelement den Fokus hat",
+        "en": "Returns whether this widget has the focus",
+    });
+    static widgetSetEnabledComment = () => lm({
+        "de": "Ein abgeschaltetes Bedienelement ist blass und kann nicht benutzt werden",
+        "en": "A disabled widget is faded and cannot be used",
+    });
+    static widgetIsEnabledComment = () => lm({
+        "de": "Gibt zurück, ob das Bedienelement benutzt werden kann",
+        "en": "Returns whether the widget can be used",
+    });
+    static buttonClassComment = () => lm({
+        "de": "Ein Knopf: per Klick oder mit Enter, Leertaste oder A im Fokus gedrückt",
+        "en": "A button: pressed by a click, or with Enter, Space or A while focused",
+    });
+    static buttonConstructorComment = () => lm({
+        "de": "Ein Knopf von 200 × 40 Pixeln",
+        "en": "A button of 200 × 40 pixels",
+    });
+    static buttonWhenPressedComment = () => lm({
+        "de": "Wird aufgerufen, wenn der Knopf gedrückt wird",
+        "en": "Called when the button is pressed",
+    });
+    static toggleClassComment = () => lm({
+        "de": "Ein Schalter, an oder aus",
+        "en": "A switch that is on or off",
+    });
+    static toggleConstructorComment = () => lm({
+        "de": "Ein Schalter von 300 × 40 Pixeln",
+        "en": "A toggle of 300 × 40 pixels",
+    });
+    static toggleWhenChangedComment = () => lm({
+        "de": "Wird aufgerufen, wenn der Spieler umschaltet",
+        "en": "Called when the player flips it",
+    });
+    static toggleIsOnComment = () => lm({
+        "de": "Gibt zurück, ob der Schalter an ist",
+        "en": "Returns whether it is on",
+    });
+    static toggleSetOnComment = () => lm({
+        "de": "Schaltet an oder aus, ohne whenChanged",
+        "en": "Switches on or off, without whenChanged",
+    });
+    static sliderClassComment = () => lm({
+        "de": "Ein Wert zwischen kleinstem und größtem, z. B. eine Lautstärke",
+        "en": "A value between a smallest and a largest one, e.g. a volume",
+    });
+    static sliderConstructorComment = () => lm({
+        "de": "Ein Schieberegler von 300 × 40 Pixeln in 20 Schritten",
+        "en": "A slider of 300 × 40 pixels in 20 steps",
+    });
+    static sliderWhenChangedComment = () => lm({
+        "de": "Wird aufgerufen, wenn der Spieler den Wert ändert",
+        "en": "Called when the player changes the value",
+    });
+    static sliderGetValueComment = () => lm({
+        "de": "Gibt den Wert zurück",
+        "en": "Returns the value",
+    });
+    static sliderSetValueComment = () => lm({
+        "de": "Setzt den Wert, ohne whenChanged",
+        "en": "Sets the value, without whenChanged",
+    });
+    static sliderSetStepComment = () => lm({
+        "de": "Setzt, wie viel links und rechts ändern",
+        "en": "Sets how much left and right change it",
+    });
+    static sliderGetStepComment = () => lm({
+        "de": "Gibt zurück, wie viel links und rechts ändern",
+        "en": "Returns how much left and right change it",
+    });
+    static choiceClassComment = () => lm({
+        "de": "Eine von wenigen Möglichkeiten, z. B. ein Schwierigkeitsgrad",
+        "en": "One of a few options, e.g. a difficulty",
+    });
+    static choiceConstructorComment = () => lm({
+        "de": "Eine Auswahl von 300 × 40 Pixeln, die bei der ersten Möglichkeit beginnt",
+        "en": "A choice of 300 × 40 pixels that starts at the first option",
+    });
+    static choiceWhenChangedComment = () => lm({
+        "de": "Wird aufgerufen, wenn der Spieler eine andere Möglichkeit wählt",
+        "en": "Called when the player chooses another option",
+    });
+    static choiceGetSelectedComment = () => lm({
+        "de": "Gibt die gewählte Möglichkeit zurück",
+        "en": "Returns the option chosen",
+    });
+    static choiceGetIndexComment = () => lm({
+        "de": "Gibt die Position der gewählten Möglichkeit zurück, ab 0",
+        "en": "Returns the position of the option chosen, from 0",
+    });
+    static choiceSetSelectedComment = () => lm({
+        "de": "Wählt eine Möglichkeit, ohne whenChanged",
+        "en": "Chooses an option, without whenChanged",
+    });
+    static windowPlayMusicComment = () => lm({
+        "de": "Spielt Hintergrundmusik in Dauerschleife, auch über Bühnenwechsel hinweg. Läuft das Stück schon, spielt es weiter",
+        "en": "Plays background music on a loop, also across stage changes. A track that plays already plays on",
+    });
+    static windowPlayMusicFadeComment = () => lm({
+        "de": "Spielt Hintergrundmusik in Dauerschleife und blendet in so vielen Sekunden vom alten Stück über",
+        "en": "Plays background music on a loop, fading over from the old track in this many seconds",
+    });
+    static windowStopMusicComment = () => lm({
+        "de": "Stoppt die Hintergrundmusik",
+        "en": "Stops the background music",
+    });
+    static windowIsMusicPlayingComment = () => lm({
+        "de": "Gibt zurück, ob Hintergrundmusik gestartet und nicht gestoppt wurde",
+        "en": "Returns whether background music was started and not stopped",
+    });
+    static windowSetMusicVolumeComment = () => lm({
+        "de": "Setzt die Lautstärke der Hintergrundmusik (0 bis 100), z. B. in einem Optionsmenü",
+        "en": "Sets the volume of the background music (0 to 100), e.g. from an options menu",
+    });
+    static windowGetMusicVolumeComment = () => lm({
+        "de": "Gibt die Lautstärke der Hintergrundmusik zurück (0 bis 100)",
+        "en": "Returns the volume of the background music (0 to 100)",
+    });
+    static windowSetSoundVolumeComment = () => lm({
+        "de": "Setzt die Lautstärke aller Klänge von Figuren und Bühnen (0 bis 100), zusätzlich zu ihrer eigenen",
+        "en": "Sets the volume of every sound sprites and stages play (0 to 100), on top of their own",
+    });
+    static windowGetSoundVolumeComment = () => lm({
+        "de": "Gibt die Lautstärke aller Klänge von Figuren und Bühnen zurück (0 bis 100)",
+        "en": "Returns the volume of every sound sprites and stages play (0 to 100)",
+    });
+    static windowSetFullScreenComment = () => lm({
+        "de": "Nur in der Desktop-Version: wechselt zwischen Vollbild und Fenster",
+        "en": "Only in the desktop version: switches between fullscreen and a window",
+    });
+    static windowIsFullScreenComment = () => lm({
+        "de": "Gibt zurück, ob das Spiel den Bildschirm füllt",
+        "en": "Returns whether the game fills the screen",
+    });
     static windowUseTextureSamplingComment = () => lm({
         "de": "Legt fest, wie Bilder beim Vergrößern und Verkleinern geglättet werden. TextureSampling.POINT hält Pixelgrafik scharf, LINEAR (Standard) glättet. BILINEAR und TRILINEAR wirken im Browser wie LINEAR.",
         "en": "Chooses how pictures are smoothed when scaled. TextureSampling.POINT keeps pixel art sharp, LINEAR (the default) smooths. In the browser BILINEAR and TRILINEAR look like LINEAR.",

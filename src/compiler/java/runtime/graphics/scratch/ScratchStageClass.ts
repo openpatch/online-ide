@@ -32,10 +32,15 @@ import { ScratchTimerClass } from "./ScratchTimerClass";
 import {
     beginScratchStages, IScratchStageLike, isScratchStageActive,
     scratchStagesRunning,
+    closeScratchPauseMenu, pauseScratchStageWith, scratchStagePausedUnder,
 } from "./ScratchStages";
+import { IllegalArgumentExceptionClass } from "../../system/javalang/IllegalArgumentException";
+import { IllegalStateExceptionClass } from "../../system/javalang/IllegalStateException";
 import { ScratchShadersClass } from "./ScratchShaders";
 import { beginScratchProgram, desktopOnly, desktopOnlyValue } from "./ScratchUnsupported";
 import { resetPixelArtOnEveryRun } from "./ScratchPixelArt";
+import { resetMusicOnEveryRun } from "./ScratchMusic";
+import { resetActionsOnEveryRun } from "./ScratchActionsClasses";
 import { setAssetBase } from "./ScratchAssetUrls";
 import { BooleanSupplierInterface } from "./BooleanSupplierInterface";
 import { ScratchVector2Class } from "./ScratchVector2Class";
@@ -110,6 +115,9 @@ export class ScratchStageClass extends ActorClass implements InternalMouseListen
 
         { type: "method", signature: "void add(Sprite sprite)", java: ScratchStageClass.prototype._mj$add$void$Sprite, comment: SRC.stageAddComment },
         { type: "method", signature: "void add(Pen pen)", native: ScratchStageClass.prototype._addPen, comment: SRC.stageAdd2Comment },
+        { type: "method", signature: "void pauseWith(Stage menu)", native: ScratchStageClass.prototype._pauseWith, comment: SRC.stagePauseWithComment },
+        { type: "method", signature: "void close()", native: ScratchStageClass.prototype._closePauseMenu, comment: SRC.stageCloseComment },
+        { type: "method", signature: "Stage getPausedStage()", native: ScratchStageClass.prototype._getPausedStage, comment: SRC.stageGetPausedStageComment },
         { type: "method", signature: "void add(Text text)", java: ScratchStageClass.prototype._mj$add$void$Text, comment: SRC.stageAdd3Comment },
         { type: "method", signature: "void remove(Text text)", native: ScratchStageClass.prototype._removeText, comment: SRC.stageRemoveComment },
         { type: "method", signature: "void remove(Pen pen)", native: ScratchStageClass.prototype._removePen, comment: SRC.stageRemove2Comment },
@@ -242,6 +250,8 @@ export class ScratchStageClass extends ActorClass implements InternalMouseListen
             if (firstStageOfRun) {
                 beginScratchProgram(interpreter);
                 resetPixelArtOnEveryRun(interpreter);
+                resetMusicOnEveryRun(interpreter);
+                resetActionsOnEveryRun(interpreter);
                 // relative image and sound paths start from the project folder
                 setAssetBase(interpreter.getMain?.()?.getAssetBaseUrl?.());
                 // the program's own pictures, sounds and fonts, found by the
@@ -1475,6 +1485,16 @@ export class ScratchStageClass extends ActorClass implements InternalMouseListen
         if (from > to) [from, to] = [to, from];
         return Math.floor(Math.random() * (to - from + 1)) + from;
     }
+
+    // ---- pause menus ----
+    _pauseWith(menu: ScratchStageClass) {
+        const problem = pauseScratchStageWith(this, menu);
+        if (problem) {
+            throw menu && menu !== this ? new IllegalStateExceptionClass(problem) : new IllegalArgumentExceptionClass(problem);
+        }
+    }
+    _closePauseMenu() { closeScratchPauseMenu(this); }
+    _getPausedStage(): ScratchStageClass | null { return (scratchStagePausedUnder(this) as ScratchStageClass) ?? null; }
 
     // ---- InternalMouseListener ----
     onMouseEvent(kind: MouseEventKind, x: number, y: number): void {

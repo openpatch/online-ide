@@ -1418,6 +1418,11 @@ export const scratchBrowserMembers = [
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
   {
+    "id": "Stage/close",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
     "id": "Stage/constructor",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
@@ -1508,6 +1513,11 @@ export const scratchBrowserMembers = [
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
   {
+    "id": "Stage/getPausedStage",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
     "id": "Stage/getShaders",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
@@ -1559,6 +1569,11 @@ export const scratchBrowserMembers = [
   },
   {
     "id": "Stage/nextBackdrop",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Stage/pauseWith",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
@@ -2143,6 +2158,16 @@ export const scratchBrowserMembers = [
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
   {
+    "id": "Window/getMusicVolume",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/getSoundVolume",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
     "id": "Window/getStage",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
@@ -2154,6 +2179,16 @@ export const scratchBrowserMembers = [
   },
   {
     "id": "Window/isDebug",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/isFullScreen",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/isMusicPlaying",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
@@ -2183,6 +2218,11 @@ export const scratchBrowserMembers = [
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
   {
+    "id": "Window/playMusic",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
     "id": "Window/resume",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
@@ -2193,7 +2233,22 @@ export const scratchBrowserMembers = [
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
   {
+    "id": "Window/setFullScreen",
+    "status": "desktop-only",
+    "reason": "A page may only enter fullscreen right after a click or key press, and learner code runs later; this only reports a limitation. isFullScreen() works and reports the output panel's fullscreen."
+  },
+  {
     "id": "Window/setGameSpeed",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/setMusicVolume",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/setSoundVolume",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
@@ -2204,6 +2259,11 @@ export const scratchBrowserMembers = [
   },
   {
     "id": "Window/step",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "Window/stopMusic",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
@@ -2244,6 +2304,91 @@ export const scratchBrowserMembers = [
   },
   {
     "id": "Window/whenExits",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/ActionListener/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/ActionListener/whenActionPressed",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/ActionListener/whenActionReleased",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/bind",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/cancelRebind",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/getAxis",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/getBindingName",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/getValue",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/isPressed",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/isRebinding",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/isUsingGamepad",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/loadBindings",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/rebind",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/resetBindings",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/saveBindings",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "actions/Actions/unbind",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   },
@@ -3029,6 +3174,156 @@ export const scratchBrowserMembers = [
   },
   {
     "id": "tiled/TilesetImage/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Button/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Button/whenPressed",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Choice/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Choice/getIndex",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Choice/getSelected",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Choice/setSelected",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Choice/whenChanged",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/getStep",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/getValue",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/setStep",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/setValue",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Slider/whenChanged",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Toggle/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Toggle/isOn",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Toggle/setOn",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Toggle/whenChanged",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/constructor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/draw",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/focus",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/getLabel",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/hide",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/isEnabled",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/isFocused",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/setBackgroundColor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/setEnabled",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/setFocusColor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/setLabel",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/setTextColor",
+    "status": "implemented",
+    "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
+  },
+  {
+    "id": "ui/Widget/show",
     "status": "implemented",
     "reason": "Declared by the browser; behavioral limitations and compiler dialect differences still apply."
   }

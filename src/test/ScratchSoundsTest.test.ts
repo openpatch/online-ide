@@ -19,6 +19,8 @@ vi.mock('howler', () => ({
             return id;
         });
         volume = vi.fn();
+        fade = vi.fn();
+        unload = vi.fn();
         stop = vi.fn((id?: number) => {
             const ids = id === undefined ? [...this.playingIds] : [id];
             for (const stopped of ids) this.emit('stop', stopped);
@@ -173,4 +175,41 @@ test('independent plays have explicit volume and belong to their bank', () => {
     expect(audio.instances[0].listeners).toHaveLength(0);
     expect(() => owner.playCopy('missing', 50)).toThrow();
     expect(() => owner.playCopy('hit', NaN)).toThrow();
+});
+
+test('the sound volume of the window scales every sound playing and to come', async () => {
+    const { setSoundGroupVolume } = await import('../compiler/java/runtime/graphics/scratch/ScratchSounds');
+    const bank = new ScratchSoundBank();
+    bank.add('effect', 'assets/effect.wav');
+    bank.setVolume(50);
+    bank.play('effect');
+    const howl = audio.instances[0];
+    expect(howl.volume).toHaveBeenLastCalledWith(0.5, expect.any(Number));
+    setSoundGroupVolume(0.5);
+    expect(howl.volume).toHaveBeenLastCalledWith(0.25, expect.any(Number));
+    bank.stopAll();
+    setSoundGroupVolume(1);
+});
+
+test('music streams on a loop, plays on when asked again and crossfades to a new track', async () => {
+    const music = await import('../compiler/java/runtime/graphics/scratch/ScratchMusic');
+    music.playMusic('assets/theme.ogg', 0);
+    music.playMusic('assets/theme.ogg', 0); // every stage may ask for its music
+    expect(audio.instances).toHaveLength(1);
+    const theme = audio.instances[0];
+    expect(theme.options).toMatchObject({ html5: true, loop: true });
+    expect(music.isMusicPlaying()).toBe(true);
+
+    music.setMusicVolume(0.4);
+    expect(theme.volume).toHaveBeenLastCalledWith(0.4, expect.any(Number));
+
+    music.playMusic('assets/boss.ogg', 2);
+    const boss = audio.instances[1];
+    expect(theme.fade).toHaveBeenCalledWith(undefined, 0, 2000, expect.any(Number));
+    expect(boss.fade).toHaveBeenCalledWith(0, 0.4, 2000, expect.any(Number));
+
+    music.stopMusic();
+    expect(music.isMusicPlaying()).toBe(false);
+    expect(boss.stop).toHaveBeenCalled();
+    expect(boss.unload).toHaveBeenCalled();
 });

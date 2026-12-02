@@ -2571,6 +2571,18 @@
       "expectedDiagnostics": []
     },
     {
+      "id": "Stage/close#0",
+      "member": "Stage/close",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  window.setStage(new Level());\n}\n\nclass Level extends Stage implements ActionListener {\n  Sprite ufo = new Sprite();\n\n  Level() {\n    this.ufo.addCostume(\"ufo\", \"ufoBlue\");\n    this.add(this.ufo);\n    this.display(\"Escape: pause\");\n  }\n\n  @Override\n  public void run() {\n    // stands still while the menu is open: only the menu runs then\n    this.ufo.turnRight(2);\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    if (action.equals(\"ui_back\")) {\n      this.pauseWith(new PauseMenu());\n    }\n  }\n}\n\nclass PauseMenu extends Stage implements ActionListener {\n  PauseMenu() {\n    Button resume = new Button(\"Resume\") {\n      @Override\n      public void whenPressed() {\n        this.getStage().close(); // the button sits on the menu\n      }\n    };\n    resume.setPosition(0, 30);\n    Button quit = new Button(\"Quit\") {\n      @Override\n      public void whenPressed() {\n        Window.getInstance().exit();\n      }\n    };\n    quit.setPosition(0, -30);\n    this.add(resume);\n    this.add(quit);\n    resume.focus();\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    // Escape again: back to the game\n    if (action.equals(\"ui_back\")) {\n      this.close();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
       "id": "Stage/count#0",
       "member": "Stage/count",
       "runnable": true,
@@ -2751,6 +2763,18 @@
       "expectedDiagnostics": []
     },
     {
+      "id": "Stage/getPausedStage#0",
+      "member": "Stage/getPausedStage",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  window.setStage(new Level());\n}\n\nclass Level extends Stage implements ActionListener {\n  Sprite ufo = new Sprite();\n\n  Level() {\n    this.ufo.addCostume(\"ufo\", \"ufoBlue\");\n    this.add(this.ufo);\n    this.display(\"Escape: pause\");\n  }\n\n  @Override\n  public void run() {\n    // stands still while the menu is open: only the menu runs then\n    this.ufo.turnRight(2);\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    if (action.equals(\"ui_back\")) {\n      this.pauseWith(new PauseMenu());\n    }\n  }\n}\n\nclass PauseMenu extends Stage implements ActionListener {\n  PauseMenu() {\n    Button resume = new Button(\"Resume\") {\n      @Override\n      public void whenPressed() {\n        this.getStage().close(); // the button sits on the menu\n      }\n    };\n    resume.setPosition(0, 30);\n    Button quit = new Button(\"Quit\") {\n      @Override\n      public void whenPressed() {\n        Window.getInstance().exit();\n      }\n    };\n    quit.setPosition(0, -30);\n    this.add(resume);\n    this.add(quit);\n    resume.focus();\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    // Escape again: back to the game\n    if (action.equals(\"ui_back\")) {\n      this.close();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
       "id": "Stage/getShaders#0",
       "member": "Stage/getShaders",
       "runnable": true,
@@ -2866,6 +2890,18 @@
         {
           "name": "Example.java",
           "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  Stage myStage = new Stage();\n  myWindow.setStage(myStage);\n  myStage.addBackdrop(\"forest\", \"background\");\n  myStage.addBackdrop(\"sea\", \"UIbg\");\n  myStage.waitSeconds(2);\n  myStage.nextBackdrop();\n  myStage.waitSeconds(2);\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Stage/pauseWith#0",
+      "member": "Stage/pauseWith",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  window.setStage(new Level());\n}\n\nclass Level extends Stage implements ActionListener {\n  Sprite ufo = new Sprite();\n\n  Level() {\n    this.ufo.addCostume(\"ufo\", \"ufoBlue\");\n    this.add(this.ufo);\n    this.display(\"Escape: pause\");\n  }\n\n  @Override\n  public void run() {\n    // stands still while the menu is open: only the menu runs then\n    this.ufo.turnRight(2);\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    if (action.equals(\"ui_back\")) {\n      this.pauseWith(new PauseMenu());\n    }\n  }\n}\n\nclass PauseMenu extends Stage implements ActionListener {\n  PauseMenu() {\n    Button resume = new Button(\"Resume\") {\n      @Override\n      public void whenPressed() {\n        this.getStage().close(); // the button sits on the menu\n      }\n    };\n    resume.setPosition(0, 30);\n    Button quit = new Button(\"Quit\") {\n      @Override\n      public void whenPressed() {\n        Window.getInstance().exit();\n      }\n    };\n    quit.setPosition(0, -30);\n    this.add(resume);\n    this.add(quit);\n    resume.focus();\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    // Escape again: back to the game\n    if (action.equals(\"ui_back\")) {\n      this.close();\n    }\n  }\n}\n"
         }
       ],
       "expectedDiagnostics": []
@@ -3963,6 +3999,30 @@
       "expectedDiagnostics": []
     },
     {
+      "id": "Window/getMusicVolume#0",
+      "member": "Window/getMusicVolume",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.addSound(\"hit\", \"jingles_HIT00\");\n    Window.getInstance().playMusic(\"jingles_NES00\");\n    this.display(\"Up/down: music volume. Left/right: sound volume. Space: a sound.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.UP) {\n      window.setMusicVolume(window.getMusicVolume() + 10);\n    } else if (keyCode == KeyCode.DOWN) {\n      window.setMusicVolume(window.getMusicVolume() - 10);\n    } else if (keyCode == KeyCode.RIGHT) {\n      window.setSoundVolume(window.getSoundVolume() + 10);\n    } else if (keyCode == KeyCode.LEFT) {\n      window.setSoundVolume(window.getSoundVolume() - 10);\n    } else if (keyCode == KeyCode.SPACE) {\n      this.playSound(\"hit\");\n    }\n    this.display(\"Music: \" + window.getMusicVolume() + \"  Sounds: \" + window.getSoundVolume());\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/getSoundVolume#0",
+      "member": "Window/getSoundVolume",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.addSound(\"hit\", \"jingles_HIT00\");\n    Window.getInstance().playMusic(\"jingles_NES00\");\n    this.display(\"Up/down: music volume. Left/right: sound volume. Space: a sound.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.UP) {\n      window.setMusicVolume(window.getMusicVolume() + 10);\n    } else if (keyCode == KeyCode.DOWN) {\n      window.setMusicVolume(window.getMusicVolume() - 10);\n    } else if (keyCode == KeyCode.RIGHT) {\n      window.setSoundVolume(window.getSoundVolume() + 10);\n    } else if (keyCode == KeyCode.LEFT) {\n      window.setSoundVolume(window.getSoundVolume() - 10);\n    } else if (keyCode == KeyCode.SPACE) {\n      this.playSound(\"hit\");\n    }\n    this.display(\"Music: \" + window.getMusicVolume() + \"  Sounds: \" + window.getSoundVolume());\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
       "id": "Window/getStage#0",
       "member": "Window/getStage",
       "runnable": true,
@@ -3999,6 +4059,30 @@
       "expectedDiagnostics": []
     },
     {
+      "id": "Window/isFullScreen#0",
+      "member": "Window/isFullScreen",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window();\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.display(\"Press F to switch between full screen and a window.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    if (keyCode == KeyCode.F) {\n      Window window = Window.getInstance();\n      window.setFullScreen(!window.isFullScreen());\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/isMusicPlaying#0",
+      "member": "Window/isMusicPlaying",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.display(\"1 and 2: change the music. S: stop it.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.DIGIT_1) {\n      // loops until it is stopped, also when the stage changes\n      window.playMusic(\"jingles_NES00\");\n    } else if (keyCode == KeyCode.DIGIT_2) {\n      // fades from the old music to the new one in 2 seconds\n      window.playMusic(\"jingles_NES01\", 2);\n    } else if (keyCode == KeyCode.S && window.isMusicPlaying()) {\n      window.stopMusic();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
       "id": "Window/isPaused#0",
       "member": "Window/isPaused",
       "runnable": true,
@@ -4018,6 +4102,18 @@
         {
           "name": "Example.java",
           "source": "void main() {\n\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new MyStage());\n}\n\nclass MyStage extends Stage {\n  public MyStage() {\n    Sprite slime = new Sprite(\"slime\", \"slimeGreen\");\n    this.add(slime);\n    this.display(\"Press P to pause and to go on\");\n  }\n\n  // Keys still arrive while the game is paused, so P can resume it too.\n  public void whenKeyPressed(KeyCode keyCode) {\n    if (keyCode == KeyCode.P) {\n      Window window = Window.getInstance();\n      if (window.isPaused()) {\n        window.resume();\n      } else {\n        window.pause();\n      }\n    }\n  }\n\n  public void run() {\n    for (Sprite sprite : this.getAll()) {\n      sprite.move(3);\n      sprite.ifOnEdgeBounce();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/playMusic#0",
+      "member": "Window/playMusic",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.display(\"1 and 2: change the music. S: stop it.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.DIGIT_1) {\n      // loops until it is stopped, also when the stage changes\n      window.playMusic(\"jingles_NES00\");\n    } else if (keyCode == KeyCode.DIGIT_2) {\n      // fades from the old music to the new one in 2 seconds\n      window.playMusic(\"jingles_NES01\", 2);\n    } else if (keyCode == KeyCode.S && window.isMusicPlaying()) {\n      window.stopMusic();\n    }\n  }\n}\n"
         }
       ],
       "expectedDiagnostics": []
@@ -4047,6 +4143,18 @@
       "expectedDiagnostics": []
     },
     {
+      "id": "Window/setFullScreen#0",
+      "member": "Window/setFullScreen",
+      "runnable": false,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window();\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.display(\"Press F to switch between full screen and a window.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    if (keyCode == KeyCode.F) {\n      Window window = Window.getInstance();\n      window.setFullScreen(!window.isFullScreen());\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
       "id": "Window/setGameSpeed#0",
       "member": "Window/setGameSpeed",
       "runnable": true,
@@ -4054,6 +4162,30 @@
         {
           "name": "Example.java",
           "source": "void main() {\n\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new MyStage());\n}\n\nclass MyStage extends Stage {\n  public MyStage() {\n    this.add(new Sprite(\"slime\", \"slimeGreen\"));\n    this.display(\"1: normal speed, 2: half speed, 3: slow motion\");\n  }\n\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.DIGIT_1) {\n      window.setGameSpeed(1);\n    } else if (keyCode == KeyCode.DIGIT_2) {\n      window.setGameSpeed(0.5);\n    } else if (keyCode == KeyCode.DIGIT_3) {\n      window.setGameSpeed(0.1);\n    }\n  }\n\n  public void run() {\n    for (Sprite sprite : this.getAll()) {\n      sprite.move(5);\n      sprite.ifOnEdgeBounce();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/setMusicVolume#0",
+      "member": "Window/setMusicVolume",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.addSound(\"hit\", \"jingles_HIT00\");\n    Window.getInstance().playMusic(\"jingles_NES00\");\n    this.display(\"Up/down: music volume. Left/right: sound volume. Space: a sound.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.UP) {\n      window.setMusicVolume(window.getMusicVolume() + 10);\n    } else if (keyCode == KeyCode.DOWN) {\n      window.setMusicVolume(window.getMusicVolume() - 10);\n    } else if (keyCode == KeyCode.RIGHT) {\n      window.setSoundVolume(window.getSoundVolume() + 10);\n    } else if (keyCode == KeyCode.LEFT) {\n      window.setSoundVolume(window.getSoundVolume() - 10);\n    } else if (keyCode == KeyCode.SPACE) {\n      this.playSound(\"hit\");\n    }\n    this.display(\"Music: \" + window.getMusicVolume() + \"  Sounds: \" + window.getSoundVolume());\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/setSoundVolume#0",
+      "member": "Window/setSoundVolume",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.addSound(\"hit\", \"jingles_HIT00\");\n    Window.getInstance().playMusic(\"jingles_NES00\");\n    this.display(\"Up/down: music volume. Left/right: sound volume. Space: a sound.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.UP) {\n      window.setMusicVolume(window.getMusicVolume() + 10);\n    } else if (keyCode == KeyCode.DOWN) {\n      window.setMusicVolume(window.getMusicVolume() - 10);\n    } else if (keyCode == KeyCode.RIGHT) {\n      window.setSoundVolume(window.getSoundVolume() + 10);\n    } else if (keyCode == KeyCode.LEFT) {\n      window.setSoundVolume(window.getSoundVolume() - 10);\n    } else if (keyCode == KeyCode.SPACE) {\n      this.playSound(\"hit\");\n    }\n    this.display(\"Music: \" + window.getMusicVolume() + \"  Sounds: \" + window.getSoundVolume());\n  }\n}\n"
         }
       ],
       "expectedDiagnostics": []
@@ -4078,6 +4210,18 @@
         {
           "name": "Example.java",
           "source": "void main() {\n\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new MyStage());\n}\n\nclass MyStage extends Stage {\n  public MyStage() {\n    this.add(new Sprite(\"slime\", \"slimeGreen\"));\n    this.display(\"P: pause and go on, S: one step while paused\");\n  }\n\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.P) {\n      if (window.isPaused()) {\n        window.resume();\n      } else {\n        window.pause();\n      }\n    } else if (keyCode == KeyCode.S) {\n      // Exactly one frame: every run() once, then paused again.\n      window.step();\n    }\n  }\n\n  public void run() {\n    for (Sprite sprite : this.getAll()) {\n      sprite.move(5);\n      sprite.ifOnEdgeBounce();\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "Window/stopMusic#0",
+      "member": "Window/stopMusic",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window myWindow = new Window(600, 240);\n  myWindow.setStage(new CustomStage());\n}\n\nclass CustomStage extends Stage {\n  public CustomStage() {\n    this.display(\"1 and 2: change the music. S: stop it.\");\n  }\n\n  @Override\n  public void whenKeyPressed(KeyCode keyCode) {\n    Window window = Window.getInstance();\n    if (keyCode == KeyCode.DIGIT_1) {\n      // loops until it is stopped, also when the stage changes\n      window.playMusic(\"jingles_NES00\");\n    } else if (keyCode == KeyCode.DIGIT_2) {\n      // fades from the old music to the new one in 2 seconds\n      window.playMusic(\"jingles_NES01\", 2);\n    } else if (keyCode == KeyCode.S && window.isMusicPlaying()) {\n      window.stopMusic();\n    }\n  }\n}\n"
         }
       ],
       "expectedDiagnostics": []
@@ -4126,6 +4270,30 @@
         {
           "name": "Example.java",
           "source": "void main() {\n\n  MyWindow myWindow = new MyWindow();\n  myWindow.getStage().waitSeconds(3);\n  myWindow.exit();\n}\n\nclass MyWindow extends Window {\n  public MyWindow() {\n    super(600, 240);\n    this.setStage(new Stage());\n  }\n\n  // The last thing that happens before the program ends - the place to save\n  // a high score.\n  public void whenExits() {\n    System.out.println(\"Goodbye\");\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "actions/ActionListener/constructor#0",
+      "member": "actions/ActionListener/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  // what the player can do, and every key and button that does it\n  Actions.bind(\"left\", KeyCode.LEFT, KeyCode.A);\n  Actions.bind(\"left\", GamepadAxis.LEFT_STICK_LEFT, GamepadAxis.RIGHT_STICK_LEFT);\n  Actions.bind(\"right\", KeyCode.RIGHT, KeyCode.D);\n  Actions.bind(\"right\", GamepadAxis.LEFT_STICK_RIGHT, GamepadAxis.RIGHT_STICK_RIGHT);\n  Actions.bind(\"jump\", KeyCode.SPACE, KeyCode.W);\n  Actions.bind(\"jump\", GamepadButton.A);\n  Actions.bind(\"rebind\", KeyCode.R);\n  Actions.bind(\"rebind\", GamepadButton.Y);\n  // the player's own keys from last time, if they chose any\n  Actions.loadBindings(\"org.openpatch.examples.actions\");\n\n  Window myWindow = new Window(480, 360);\n  Stage myStage = new Stage();\n  myWindow.setStage(myStage);\n  myStage.add(new ActionsPlayer());\n}\n\nclass ActionsPlayer extends Sprite implements ActionListener {\n  boolean choosing;\n\n  ActionsPlayer() {\n    this.addCostume(\"player\", \"alienGreen_stand\");\n  }\n\n  @Override\n  public void run() {\n    // a stick walks slowly when pushed a little, keys walk at full speed\n    this.changeX(5 * Actions.getAxis(\"left\", \"right\"));\n    if (Actions.isRebinding()) {\n      this.choosing = true;\n      this.say(\"Press a new key or button for jump (Escape: keep it)\");\n    } else {\n      if (this.choosing) {\n        // chosen: keep it for the next time the game starts\n        this.choosing = false;\n        Actions.saveBindings(\"org.openpatch.examples.actions\");\n      }\n      this.say(\"Jump: \" + Actions.getBindingName(\"jump\") + \"   New jump key: \"\n          + Actions.getBindingName(\"rebind\"));\n    }\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    if (action.equals(\"jump\")) {\n      this.changeY(40);\n    } else if (action.equals(\"rebind\")) {\n      Actions.rebind(\"jump\");\n    }\n  }\n\n  @Override\n  public void whenActionReleased(String action) {\n    if (action.equals(\"jump\")) {\n      this.changeY(-40);\n    }\n  }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "actions/Actions/constructor#0",
+      "member": "actions/Actions/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  // what the player can do, and every key and button that does it\n  Actions.bind(\"left\", KeyCode.LEFT, KeyCode.A);\n  Actions.bind(\"left\", GamepadAxis.LEFT_STICK_LEFT, GamepadAxis.RIGHT_STICK_LEFT);\n  Actions.bind(\"right\", KeyCode.RIGHT, KeyCode.D);\n  Actions.bind(\"right\", GamepadAxis.LEFT_STICK_RIGHT, GamepadAxis.RIGHT_STICK_RIGHT);\n  Actions.bind(\"jump\", KeyCode.SPACE, KeyCode.W);\n  Actions.bind(\"jump\", GamepadButton.A);\n  Actions.bind(\"rebind\", KeyCode.R);\n  Actions.bind(\"rebind\", GamepadButton.Y);\n  // the player's own keys from last time, if they chose any\n  Actions.loadBindings(\"org.openpatch.examples.actions\");\n\n  Window myWindow = new Window(480, 360);\n  Stage myStage = new Stage();\n  myWindow.setStage(myStage);\n  myStage.add(new ActionsPlayer());\n}\n\nclass ActionsPlayer extends Sprite implements ActionListener {\n  boolean choosing;\n\n  ActionsPlayer() {\n    this.addCostume(\"player\", \"alienGreen_stand\");\n  }\n\n  @Override\n  public void run() {\n    // a stick walks slowly when pushed a little, keys walk at full speed\n    this.changeX(5 * Actions.getAxis(\"left\", \"right\"));\n    if (Actions.isRebinding()) {\n      this.choosing = true;\n      this.say(\"Press a new key or button for jump (Escape: keep it)\");\n    } else {\n      if (this.choosing) {\n        // chosen: keep it for the next time the game starts\n        this.choosing = false;\n        Actions.saveBindings(\"org.openpatch.examples.actions\");\n      }\n      this.say(\"Jump: \" + Actions.getBindingName(\"jump\") + \"   New jump key: \"\n          + Actions.getBindingName(\"rebind\"));\n    }\n  }\n\n  @Override\n  public void whenActionPressed(String action) {\n    if (action.equals(\"jump\")) {\n      this.changeY(40);\n    } else if (action.equals(\"rebind\")) {\n      Actions.rebind(\"jump\");\n    }\n  }\n\n  @Override\n  public void whenActionReleased(String action) {\n    if (action.equals(\"jump\")) {\n      this.changeY(-40);\n    }\n  }\n}\n"
         }
       ],
       "expectedDiagnostics": []
@@ -4258,6 +4426,138 @@
         {
           "name": "Example.java",
           "source": "void main() {\n  SaveData<Progress> saves = new SaveData<>(\"org.openpatch.reference\", \"slot1\", Progress.class);\n  try {\n    Progress progress = saves.loadOrDefault(() -> new Progress());\n    progress.coins += 10;\n    saves.save(progress);\n    System.out.println(\"Coins: \" + progress.coins);\n  } catch (IOException error) {\n    System.out.println(\"Could not save or load progress: \" + error.getMessage());\n  }\n}\n\nclass Progress {\n  public int version = 1;\n  public int level = 1;\n  public int coins = 0;\n\n  public Progress() { }\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Button/constructor#0",
+      "member": "ui/Button/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Button/whenPressed#0",
+      "member": "ui/Button/whenPressed",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Choice/constructor#0",
+      "member": "ui/Choice/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Choice/whenChanged#0",
+      "member": "ui/Choice/whenChanged",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Slider/constructor#0",
+      "member": "ui/Slider/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Slider/whenChanged#0",
+      "member": "ui/Slider/whenChanged",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Toggle/constructor#0",
+      "member": "ui/Toggle/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Toggle/whenChanged#0",
+      "member": "ui/Toggle/whenChanged",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Widget/constructor#0",
+      "member": "ui/Widget/constructor",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Widget/focus#0",
+      "member": "ui/Widget/focus",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
+        }
+      ],
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "ui/Widget/setLabel#0",
+      "member": "ui/Widget/setLabel",
+      "runnable": true,
+      "files": [
+        {
+          "name": "Example.java",
+          "source": "void main() {\n  Window window = new Window(480, 360);\n  Stage settings = new Stage();\n  settings.setColor(new Color(60, 90, 140));\n\n  // arrow keys, WASD, a controller or the mouse move the focus; Enter, Space or A press\n  Slider music = new Slider(\"Music\", 0, 100, window.getMusicVolume()) {\n    @Override\n    public void whenChanged(double value) {\n      Window.getInstance().setMusicVolume(value);\n    }\n  };\n  music.setPosition(0, 100);\n  Toggle full = new Toggle(\"Fullscreen\", window.isFullScreen()) {\n    @Override\n    public void whenChanged(boolean on) {\n      Window.getInstance().setFullScreen(on);\n    }\n  };\n  full.setPosition(0, 40);\n  Choice level = new Choice(\"Difficulty\", \"Easy\", \"Normal\", \"Hard\");\n  level.setPosition(0, -20);\n  Button done = new Button(\"Done\") {\n    @Override\n    public void whenPressed() {\n      this.setLabel(\"Saved: \" + level.getSelected());\n    }\n  };\n  done.setPosition(0, -100);\n\n  settings.add(music);\n  settings.add(full);\n  settings.add(level);\n  settings.add(done);\n  music.focus();\n  window.setStage(settings);\n  window.playMusic(\"jingles_NES00\");\n}\n"
         }
       ],
       "expectedDiagnostics": []

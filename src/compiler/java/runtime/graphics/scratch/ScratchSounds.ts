@@ -21,6 +21,27 @@ const SOUND_URLS = import.meta.glob<string>("/assets/sounds/scratch/*.ogg", {
 });
 
 /**
+ * 7.0's two volume groups (Window.setSoundVolume / setMusicVolume), 0..1: every
+ * sound a sprite or stage plays is heard at its own volume times the sound
+ * group's, the music (ScratchMusic) at the music group's.
+ */
+let soundGroupVolume = 1;
+let musicGroupVolume = 1;
+/** Sounds playing now, so a new group volume reaches them at once. */
+const livingSounds = new Set<ScratchSound>();
+
+export function getSoundGroupVolume(): number { return soundGroupVolume; }
+export function setSoundGroupVolume(volume: number) {
+    soundGroupVolume = Math.max(0, Math.min(1, volume));
+    for (const sound of livingSounds) sound.applyVolume();
+}
+export function getMusicGroupVolume(): number { return musicGroupVolume; }
+/** Only the value: ScratchMusic applies it to the track. */
+export function storeMusicGroupVolume(volume: number) {
+    musicGroupVolume = Math.max(0, Math.min(1, volume));
+}
+
+/**
  * One playable sound instance, mirroring org.openpatch.scratch.internal.Sound.
  * Every sprite owns its own instances, so ten sprites playing the same sound are
  * heard ten times at once — but a single instance only plays once at a time.
@@ -78,6 +99,7 @@ export class ScratchSound {
             if (this.soundId === id) {
                 this.soundId = undefined;
                 this.finishPlayback = undefined;
+                livingSounds.delete(this);
             }
         };
         this.finishPlayback = finish;
@@ -85,7 +107,13 @@ export class ScratchSound {
         howl.once("stop", finish, id);
         howl.once("playerror", finish, id);
         howl.once("loaderror", finish);
-        howl.volume(this.volume, id);
+        livingSounds.add(this);
+        this.applyVolume();
+    }
+
+    /** Its own volume times the sound group's, on the playback it has. */
+    applyVolume() {
+        if (this.howl && this.soundId !== undefined) this.howl.volume(this.volume * soundGroupVolume, this.soundId);
     }
 
     stop() {
@@ -101,7 +129,7 @@ export class ScratchSound {
 
     setVolume(percent: number) {
         this.volume = Math.max(0, Math.min(1, percent / 100));
-        if (this.howl && this.soundId !== undefined) this.howl.volume(this.volume, this.soundId);
+        this.applyVolume();
     }
 }
 
