@@ -117,3 +117,70 @@ class Counter {
 }
 
 new Counter().check();
+
+
+/**::
+ * an expression lambda for a void method may be any expression statement
+ */
+interface Act {
+    void act();
+}
+
+class Box {
+    int n = 0;
+
+    int bump() {
+        n++;
+        return n;
+    }
+}
+
+Box b = new Box();
+Act set = () -> b.n = 7;
+set.act();
+assertEquals(7, b.n, "assignment as the body of a void lambda");
+
+Act increment = () -> b.n++;
+increment.act();
+assertEquals(8, b.n, "increment as the body of a void lambda");
+
+Act call = () -> b.bump();
+call.act();
+assertEquals(9, b.n, "a call whose value is not used");
+
+
+/**::
+ * a lambda as the value of a return statement
+ */
+interface Number3 {
+    int get();
+}
+
+interface Maker {
+    Number3 make();
+}
+
+class Factory {
+    Number3 three() {
+        return () -> 3;
+    }
+}
+
+assertEquals(3, new Factory().three().get(), "lambda returned from a method");
+
+Maker maker = () -> () -> 4;
+assertEquals(4, maker.make().get(), "lambda returning a lambda");
+
+Maker blockMaker = () -> { return () -> 5; };
+assertEquals(5, blockMaker.make().get(), "lambda returning a lambda from a block");
+
+
+/**::
+ * a value alone is not a statement, so it cannot be the body of a void lambda
+ * { "expectedCompilationError": {"id": "no id", "line": 9} }
+ */
+interface Act2 {
+    void act();
+}
+
+Act2 nothing = () -> 5;

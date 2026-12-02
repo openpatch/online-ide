@@ -421,7 +421,8 @@ export abstract class TermParser extends TokenIterator {
                     kind: TokenType.keywordReturn,
                     range: expression?.range,
                     term: expression,
-                    keywordReturnRange: expression.range
+                    keywordReturnRange: expression.range,
+                    isLambdaExpressionBody: true
                 }
                 lambdaNode.statement = statement;
             } else {
@@ -496,7 +497,7 @@ export abstract class TermParser extends TokenIterator {
                         if (actualTypeArgument) (<ASTGenericTypeInstantiationNode>type).actualTypeArguments.push(actualTypeArgument);
                     } while (this.comesToken(TokenType.comma, true))
 
-                    if (this.comesToken(TokenType.shiftRight, false)) {
+                    if (this.comesClosingShift()) {
                         this.exchangeShiftRightForTwoClosingGreater();
                     }
 

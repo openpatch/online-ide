@@ -528,6 +528,8 @@ export interface ASTReturnNode extends ASTStatementNode {
     kind: TokenType.keywordReturn;
     term: ASTTermNode | undefined;
     keywordReturnRange: IRange;
+    /** the body of an expression lambda, () -> term: no return written */
+    isLambdaExpressionBody?: boolean;
 }
 
 export interface ASTCatchNode extends ASTStatementNode {

@@ -162,6 +162,27 @@ export abstract class StatementCodeGenerator extends TermCodeGenerator {
     }
 
 
+    /**
+     * Whether a term may stand as a statement of its own: an assignment, ++ or
+     * --, a method call or a new object (JLS 14.8).
+     */
+    isExpressionStatement(term: ASTTermNode): boolean {
+        switch (term.kind) {
+            case TokenType.methodCall:
+            case TokenType.newObject:
+            case TokenType.plusPlusMinusMinusSuffix:
+                return true;
+            case TokenType.unaryPrefixOp:
+                return [TokenType.plusPlus, TokenType.minusMinus].indexOf((<ASTUnaryPrefixNode>term).operator) >= 0;
+            case TokenType.binaryOp:
+                return [TokenType.assignment, TokenType.plusAssignment, TokenType.minusAssignment,
+                TokenType.multiplicationAssignment, TokenType.divisionAssignment, TokenType.moduloAssignment,
+                TokenType.ANDAssigment, TokenType.XORAssigment, TokenType.ORAssigment, TokenType.shiftLeftAssigment,
+                TokenType.shiftRightAssigment, TokenType.shiftRightUnsignedAssigment].indexOf((<ASTBinaryNode>term).operator) >= 0;
+        }
+        return false;
+    }
+
     compileReturnStatement(node: ASTReturnNode): CodeSnippet | undefined {
 
         this.missingStatementManager.onReturnHappened();
@@ -186,11 +207,24 @@ export abstract class StatementCodeGenerator extends TermCodeGenerator {
         if (node.term) {
 
             if (!method.returnParameterType || method.returnParameterType == this.voidType) {
+                // () -> count = 7 for a method without a result: the body is a
+                // statement of its own, as in Java (JLS 15.27.3)
+                if (node.isLambdaExpressionBody && this.isExpressionStatement(node.term)) {
+                    let statementSnippet = this.compileTerm(node.term);
+                    if (!statementSnippet) return undefined;
+                    snippet.addParts(SnippetFramer.frame(statementSnippet, '§1;\n'));
+                    snippet.addStringPart(`${Helpers.return}();\n`);
+                    snippet.addNextStepMark();
+                    return snippet;
+                }
                 this.pushError(JCM.returnValueNotExpected(), "error", node.range);
                 return undefined;
             }
 
-            let termSnippet = this.compileTerm(node.term);
+            // a lambda learns from the method's result type which interface it implements
+            let termSnippet = node.term.kind == TokenType.lambdaOperator
+                ? this.compileLambdaFunction(<ASTLambdaFunctionDeclarationNode>node.term, method.returnParameterType)
+                : this.compileTerm(node.term);
             if (!termSnippet) return undefined;
 
             if (method.returnParameterType instanceof GenericTypeParameter && method.returnParameterType.catches) {

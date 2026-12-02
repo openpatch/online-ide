@@ -104,7 +104,13 @@ export class InnerClassCodeGenerator extends StatementCodeGenerator {
 
     lambdaCounter: number = 0;
     compileLambdaFunction(node: ASTLambdaFunctionDeclarationNode, expectedType: JavaType | undefined): CodeSnippet | undefined {
-        if (!node || !expectedType) return undefined;
+        if (!node) return undefined;
+        if (!expectedType) {
+            // nothing says which interface the lambda implements: compiling it
+            // to nothing would fail only when the program runs
+            this.pushError(JCM.lambdaFunctionHereNotPossible(), "error", node.range);
+            return undefined;
+        }
 
         if (!this.isFunctionalInterface(expectedType)) {
             this.pushError(JCM.lambdaFunctionHereNotPossible(), "error", node.range);

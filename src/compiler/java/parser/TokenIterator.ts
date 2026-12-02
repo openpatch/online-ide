@@ -20,7 +20,9 @@ export class TokenIterator {
         TokenType.leftRightSquareBracket, TokenType.comma,
         TokenType.keywordVar, TokenType.ternaryOperator,
         TokenType.keywordExtends, TokenType.keywordSuper,
-        TokenType.leftBracket, TokenType.keywordVoid
+        TokenType.leftBracket, TokenType.keywordVoid,
+        // type arguments closing together: List<List<String>>, A<B<C<D>>>
+        TokenType.shiftRight, TokenType.shiftRightUnsigned
     ]
 
     static spaceTokenTypes: TokenType[] = [
@@ -126,21 +128,33 @@ export class TokenIterator {
 
     }
 
+    /**
+     * Splits the first > off a >> or >>> that closes type arguments, as in
+     * List<List<String>>: the current token becomes > and the rest (> or >>)
+     * follows as a token of its own.
+     */
     exchangeShiftRightForTwoClosingGreater() {
+        let rest = this.cct.tt == TokenType.shiftRightUnsigned ? TokenType.shiftRight : TokenType.greater;
         this.cct.tt = TokenType.greater;
         this.tt = TokenType.greater;
         this.cct.value = '>';
         let newToken: Token = {
-            tt: TokenType.greater,
-            value: '>',
+            tt: rest,
+            value: rest == TokenType.shiftRight ? '>>' : '>',
             range: {
                 startLineNumber: this.cct.range.startLineNumber,
                 startColumn: this.cct.range.startColumn + 1,
                 endLineNumber: this.cct.range.endLineNumber,
-                endColumn: this.cct.range.endColumn + 1
+                endColumn: this.cct.range.endColumn
             }
         }
+        this.cct.range = { ...this.cct.range, endColumn: this.cct.range.startColumn + 1 };
         this.tokenList.splice(this.pos + 1, 0, newToken);
+    }
+
+    /** Whether the current token closes type arguments together with others: >> or >>>. */
+    comesClosingShift(): boolean {
+        return this.comesToken(TokenType.shiftRight, false) || this.comesToken(TokenType.shiftRightUnsigned, false);
     }
 
     /**
@@ -463,7 +477,7 @@ export class TokenIterator {
 
         if ([TokenType.identifier, TokenType.leftRightSquareBracket].indexOf(lastToken1) < 0) return "statement";
 
-        if ([TokenType.identifier, TokenType.greater, TokenType.leftRightSquareBracket, TokenType.keywordVar, TokenType.comma].indexOf(lastToken2) < 0) {
+        if ([TokenType.identifier, TokenType.greater, TokenType.shiftRight, TokenType.shiftRightUnsigned, TokenType.leftRightSquareBracket, TokenType.keywordVar, TokenType.comma].indexOf(lastToken2) < 0) {
             return "statement";
         }
 
