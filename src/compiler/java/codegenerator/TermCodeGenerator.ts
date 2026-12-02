@@ -183,14 +183,44 @@ export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
         return snippet;
     }
 
+    /**
+     * The classes lambdas are compiled to. Unlike an anonymous class, a lambda
+     * has no `this` of its own: there `this` is the object of the code around
+     * it (JLS 15.27.2).
+     */
+    protected lambdaClasses: WeakSet<object> = new WeakSet();
+
+    /**
+     * The class whose members the code being compiled may use: the class it is
+     * written in, and for a lambda the class around it, since a lambda is part
+     * of that class's code.
+     */
+    visibilityContext() {
+        let classContext = this.currentSymbolTable.classContext;
+        while (classContext && this.lambdaClasses.has(classContext) && classContext.outerType instanceof NonPrimitiveType) {
+            classContext = <any>classContext.outerType;
+        }
+        return classContext;
+    }
+
     compileKeywordThis(node: ASTThisNode): CodeSnippet | undefined {
         let classContext = this.currentSymbolTable.classContext;
+
+        // inside a lambda: the object of the enclosing class, reached the way
+        // the lambda reaches that class's fields
+        let outerClassPraefix = "";
+        while (classContext && this.lambdaClasses.has(classContext) && classContext.outerType instanceof NonPrimitiveType) {
+            outerClassPraefix += "." + Helpers.outerClassAttributeIdentifier;
+            classContext = <any>classContext.outerType;
+        }
+        if (outerClassPraefix != "") this.outerClassFieldAccessTracker.onAccessHappened();
+
         if (!classContext || !(classContext instanceof IJavaClass || classContext instanceof JavaEnum)) {
             this.pushError(JCM.thisOnlyInClassesOrEnums(), "error", node);
             return undefined;
         }
 
-        return new StringCodeSnippet(`${Helpers.elementRelativeToStackbase(0)}`, node.range, classContext);
+        return new StringCodeSnippet(`${Helpers.elementRelativeToStackbase(0)}${outerClassPraefix}`, node.range, classContext);
     }
 
     compileExplicitCast(node: ASTCastNode): CodeSnippet | undefined {
@@ -1138,10 +1168,11 @@ export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
         }
 
         let visibility: Visibility = TokenType.keywordPublic;
-        if (this.currentSymbolTable.classContext) {
-            if (this.currentSymbolTable.classContext.fastExtendsImplements(objectType.identifier)) {
+        let visibilityContext = this.visibilityContext();
+        if (visibilityContext) {
+            if (visibilityContext.fastExtendsImplements(objectType.identifier)) {
                 visibility = TokenType.keywordProtected;
-                if (objectType.fastExtendsImplements(this.currentSymbolTable.classContext.identifier)) {
+                if (objectType.fastExtendsImplements(visibilityContext.identifier)) {
                     visibility = TokenType.keywordPrivate;
                 }
             }
@@ -1607,7 +1638,8 @@ export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
                 if (m.visibility == TokenType.keywordPrivate) {
                     let mClassIdentifier = m.classEnumInterface.identifier;
                     if (this.classOfCurrentlyCompiledStaticInitialization) return this.classOfCurrentlyCompiledStaticInitialization.identifier == mClassIdentifier;
-                    if (this.currentSymbolTable.classContext) return this.currentSymbolTable.classContext.identifier == mClassIdentifier;
+                    let visibilityContext = this.visibilityContext();
+                    if (visibilityContext) return visibilityContext.identifier == mClassIdentifier;
                     return false;
                 }
                 if (m.visibility == TokenType.keywordProtected) {
@@ -1616,7 +1648,8 @@ export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
                     // extendsImplements knows its types by their full name, so a
                     // class in a package (org.openpatch.scratch.Sprite) has to be
                     // asked for by that name
-                    if (this.currentSymbolTable.classContext) return this.currentSymbolTable.classContext.fastExtendsImplements(m.classEnumInterface.pathAndIdentifierAsDotSeparatedString);
+                    let visibilityContext = this.visibilityContext();
+                    if (visibilityContext) return visibilityContext.fastExtendsImplements(m.classEnumInterface.pathAndIdentifierAsDotSeparatedString);
                     return false;
                 }
             })

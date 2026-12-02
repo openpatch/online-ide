@@ -69,3 +69,51 @@ assertEquals(200, result2, "Lambda function access to local variables outside");
 
 
 
+
+
+/**::
+ * this inside a lambda is the object around it
+ */
+interface Giver<T> {
+    T give();
+}
+
+interface Action {
+    void act();
+}
+
+class Counter {
+    private int count = 3;
+
+    private int twice() {
+        return 2 * this.count;
+    }
+
+    void check() {
+        Giver<Integer> field = () -> this.count;
+        Giver<Integer> method = () -> this.twice();
+        Giver<Counter> self = () -> this;
+        Giver<Integer> nested = () -> {
+            Giver<Integer> inner = () -> this.count + 1;
+            return inner.give();
+        };
+        Action change = () -> { this.count = 7; };
+
+        assertEquals(3, field.give(), "field through this in a lambda");
+        assertEquals(6, method.give(), "method through this in a lambda");
+        assertTrue(self.give() == this, "this in a lambda is the enclosing object");
+        assertEquals(4, nested.give(), "this in a lambda inside a lambda");
+        change.act();
+        assertEquals(7, this.count, "writing a field through this in a lambda");
+
+        // an anonymous class keeps a this of its own
+        Giver<Object> anonymous = new Giver<Object>() {
+            public Object give() {
+                return this;
+            }
+        };
+        assertTrue(anonymous.give() != this, "this in an anonymous class is that object");
+    }
+}
+
+new Counter().check();

@@ -172,6 +172,7 @@ export class InnerClassCodeGenerator extends StatementCodeGenerator {
         let klass = new JavaClass("", node.range, "", this.module);
         klass.outerType = outerClass;
         klass.setExtends(this.objectType);
+        this.lambdaClasses.add(klass);
 
         // setup provisionally version of runtime class to collect programs:
         klass.runtimeClass = class {
