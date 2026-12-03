@@ -249,3 +249,15 @@ describe('Scratch sprite ifOnEdgeBounce', () => {
         expect(sprite._isTouchingEdge()).toBe(true);
     });
 });
+
+describe('a sprite without a costume', () => {
+    // a ui widget is a DrawingSprite with no costume: its size is all it has,
+    // and the mouse finds it by that size
+    test('reports the width and height set on it, as the desktop does', () => {
+        const sprite = spriteOnStage();
+        sprite._setWidth(200);
+        sprite._setHeight(40);
+        expect(sprite._getSpriteWidth()).toBe(200);
+        expect(sprite._getSpriteHeight()).toBe(40);
+    });
+});

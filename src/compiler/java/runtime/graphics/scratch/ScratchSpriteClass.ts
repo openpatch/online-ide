@@ -1238,9 +1238,14 @@ export class ScratchSpriteClass extends ShapeClass {
     private costumeSize(): { width: number, height: number } {
         const costume = this.costumes[this.currentCostume];
         if (!costume) {
+            // setWidth/setHeight win without a costume too (upstream's getWidth):
+            // a DrawingSprite such as a ui widget has no costume, only its size.
             // upstream casts the pen size to an int here, as it does everywhere
             const pen = Math.trunc(this.penObj?._getSize() ?? 1);
-            return { width: pen, height: pen };
+            return {
+                width: this.ownWidth > 0 ? this.ownWidth : pen,
+                height: this.ownHeight > 0 ? this.ownHeight : pen,
+            };
         }
         const scale = this.size / 100;
         // 7.0: widths and heights are doubles (35 % of 128 pixels is 44.8)
