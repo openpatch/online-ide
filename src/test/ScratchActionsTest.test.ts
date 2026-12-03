@@ -212,6 +212,13 @@ test('the runtime manager tells the ActionListeners after the gamepad poll', () 
     manager.pollAndDispatchGamepads();
     manager.pollAndDispatchGamepads();
     expect(heard).toEqual(['pressed ui_accept', 'pressed jump', 'released ui_accept', 'released jump']);
+
+    // the browser names keys in mixed case ("Escape"), the KeyCodes in lower case
+    heard.length = 0;
+    manager.onKeyPressed('Escape');
+    manager.pollAndDispatchGamepads();
+    manager.pollAndDispatchGamepads();
+    expect(heard).toEqual(['pressed ui_back', 'released ui_back']);
     expect(threads.every(t => t.state === ThreadState.running)).toBe(true);
     manager.destroy();
 });

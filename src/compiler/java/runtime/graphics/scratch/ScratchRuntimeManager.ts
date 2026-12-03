@@ -214,7 +214,9 @@ export class ScratchRuntimeManager implements InternalMouseListener {
     }
 
     onKeyPressed(browserKey: string) {
-        this.keysTapped.add(browserKey);
+        // KeyCodeEnum's browser keys are lower case ("escape"), KeyboardEvent.key
+        // is not ("Escape"): a tap released before the next batch must still match
+        this.keysTapped.add(browserKey.toLowerCase());
         if (this.stageIsAsking()) return;
         // as upstream: the stage first, then its sprites from back to front
         const list = ScratchRuntimeManager.backToFront([...this.lists.keyPressed].filter(o => this.receivesInput(o)));
