@@ -330,7 +330,8 @@ export class InnerClassCodeGenerator extends StatementCodeGenerator {
             method.identifier = classContext.identifier;
             method.hasImplementationWithNativeCallingConvention = false;
 
-            let stackframePosition: number = 1;  // 0 is thread, 1 is callback
+            // the stack holds this, then the outer object if there is one, then the parameters
+            let stackframePosition: number = method.hasOuterClassParameter ? 2 : 1;
             let parametersForSuperCall = baseConstructor.parameters.map(p => `${StepParams.stack}[${StepParams.stackBase} + ${stackframePosition++}]`).join(", ");
 
             if (!baseConstructor.hasImplementationWithNativeCallingConvention) {

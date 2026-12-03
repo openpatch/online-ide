@@ -184,3 +184,34 @@ interface Act2 {
 }
 
 Act2 nothing = () -> 5;
+
+
+/**::
+ * anonymous class with constructor arguments, created in an instance method
+ */
+class Labeled {
+    String label;
+    int amount;
+
+    Labeled(String label, int amount) {
+        this.label = label;
+        this.amount = amount;
+    }
+
+    String describe() {
+        return label + amount;
+    }
+}
+
+class Builder {
+    Labeled build() {
+        return new Labeled("apples", 3) {
+            String describe() {
+                return "anonymous " + label + amount;
+            }
+        };
+    }
+}
+
+Builder b = new Builder();
+assertEquals("anonymous apples3", b.build().describe(), "anonymous class gets the constructor arguments, not the outer object");
