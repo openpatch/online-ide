@@ -21,13 +21,15 @@ import { StaticNonPrimitiveType } from "../types/StaticNonPrimitiveType";
 import { getVisibilityUpTo } from "../types/VisibilityTools";
 import { MonacoProviderLanguage } from "./MonacoProviderLanguage.ts";
 import * as monaco from 'monaco-editor'
+import { assetPathCompletions, assetPaths, builtinCompletions, builtinKindOf, enclosingCall, stringLiteralBeforeCursor } from "./AssetPathCompletion.ts";
 
 
 export class JavaCompletionItemProvider extends BaseMonacoProvider implements monaco.languages.CompletionItemProvider {
 
     isConsole: boolean = false;
 
-    public triggerCharacters: string[] = ' .abcdefghijklmnopqrstuvwxyzäöüß_ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ@'.split('');
+    // "/" for the next folder of an asset path inside a string
+    public triggerCharacters: string[] = ' ./abcdefghijklmnopqrstuvwxyzäöüß_ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ@'.split('');
 
     constructor(public language: JavaLanguage) {
         super(language);
@@ -41,6 +43,23 @@ export class JavaCompletionItemProvider extends BaseMonacoProvider implements mo
 
         let main = this.findMainForModel(model);
         if (!main) return;
+
+        // inside a string: the paths of pictures, sounds and maps the program may load
+        let lineUntilCursor = model.getLineContent(position.lineNumber).substring(0, position.column - 1);
+        let typedString = stringLiteralBeforeCursor(lineUntilCursor);
+        if (typedString !== undefined) {
+            let suggestions = assetPathCompletions(assetPaths(main), typedString, position)?.suggestions ?? [];
+            // the argument of addCostume, addSound, ...: Scratch for Java's built-in costumes and sounds too
+            if (main.getCurrentWorkspace()?.settings?.libraries?.includes("scratch")) {
+                let codeBefore = model.getValueInRange({
+                    startLineNumber: Math.max(1, position.lineNumber - 10), startColumn: 1,
+                    endLineNumber: position.lineNumber, endColumn: position.column - typedString.length - 1
+                });
+                let kind = builtinKindOf(enclosingCall(codeBefore));
+                if (kind) suggestions = suggestions.concat(builtinCompletions(kind, typedString, position));
+            }
+            return suggestions.length > 0 ? { suggestions, incomplete: false } : null;
+        }
 
         let module: JavaCompiledModule;
 

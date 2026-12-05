@@ -28,6 +28,7 @@ import { JavaBaseModule } from "./JavaBaseModule";
 import { JavaModuleManager } from "./JavaModuleManager";
 import { TypePosition } from "./TypePosition.ts";
 import * as monaco from 'monaco-editor'
+import type { ScratchAssetCall } from "../runtime/graphics/scratch/ScratchAssetCheck.ts";
 
 
 export type JavaMethodCallPosition = {
@@ -49,6 +50,9 @@ export class JavaCompiledModule extends JavaBaseModule {
     mainClass?: ASTClassDefinitionNode;
 
     errors: Error[] = [];
+
+    /** Calls naming pictures and sounds, for ScratchAssetCheck. */
+    scratchAssetCalls: ScratchAssetCall[] = [];
 
     symbolTables: JavaSymbolTable[] = [];  // contains one symbol table for main program and one for each class/interface/enum in global scope
 
@@ -200,6 +204,7 @@ export class JavaCompiledModule extends JavaBaseModule {
         this.ast = undefined;
         this.types = [];
         this.errors = [];
+        this.scratchAssetCalls = [];
         this.compiledSymbolsUsageTracker.clear();
         this.systemSymbolsUsageTracker.clear();
         this.typePositions = {};

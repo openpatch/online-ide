@@ -25,6 +25,8 @@ import { GenerateGetterAndSetterQuickfixHelper } from "./monacoproviders/quickfi
 import { SemicolonInserter } from "./monacoproviders/quickfix/SemicolonInserter.ts";
 import { JavaLibraryManager } from "./runtime/JavaLibraryManager.ts";
 import { JavaExecutable } from "./JavaExecutable.ts";
+import { checkScratchAssets } from "./runtime/graphics/scratch/ScratchAssetCheck.ts";
+import { assetPaths } from "./monacoproviders/AssetPathCompletion.ts";
 
 
 
@@ -181,6 +183,15 @@ export class JavaCompiler implements Compiler {
         );
 
         this.#lastCompiledExecutable = executable;
+
+        // for every module, not only the recompiled ones: a file may have been added
+        // or removed since, and with it the reason for a warning
+        if (this.main) {
+            // an embedded IDE knows what lies next to its page only if the page lists it
+            const knowsAllFiles = !this.main.isEmbedded() || (this.main.getAssetFiles?.().length ?? 0) > 0;
+            const files = knowsAllFiles ? assetPaths(this.main) : undefined;
+            for (const module of this.moduleManager.getModules()) checkScratchAssets(module, files);
+        }
 
         this.eventManager.fire("compilationFinishedWithNewExecutable", this.#lastCompiledExecutable);
 

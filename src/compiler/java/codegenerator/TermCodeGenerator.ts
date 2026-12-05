@@ -36,6 +36,7 @@ import { ThisType } from "../types/ThisType.ts";
 import { SettingsStore } from "../../../client/settings/SettingsStore.ts";
 import { param } from "jquery";
 import { JavaPackage } from "../types/JavaPackage.ts";
+import { recordScratchAssetCall } from "../runtime/graphics/scratch/ScratchAssetCheck.ts";
 
 export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
 
@@ -1367,6 +1368,11 @@ export abstract class TermCodeGenerator extends BinopCastCodeGenerator {
             }
             return undefined;
         }
+
+        recordScratchAssetCall(this.module.scratchAssetCalls, method, node.parameterValues.map((value, i) => ({
+            value: parameterValueSnippets[i]?.isConstant() ? parameterValueSnippets[i]!.getConstantValue() : undefined,
+            range: value.range
+        })));
 
         if (node.identifier == "assertCodeReached" && (!method || objectSnippet.type.identifier == "Assertions")) {
             return this.registerCodeReachedAssertion(node, parameterValueSnippets);
