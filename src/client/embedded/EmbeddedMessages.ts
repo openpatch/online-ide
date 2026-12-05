@@ -11,8 +11,8 @@ export class EmbeddedMessages {
     static ExportStudioDownload = () => lm({ de: 'Scratch for Java Studio herunterladen', en: 'Download Scratch for Java Studio' });
     static ExportLocalTitle = () => lm({ de: 'Als ZIP exportieren (auch für lokale IDEs geeignet)', en: 'Export as ZIP (also suited for local IDEs)' });
     static ExportLocalDescription = () => lm({
-        de: 'Speichert alle Dateien des Projekts und die Bilder, die das Programm lädt, als ZIP-Datei. Sie lässt sich hier über „Öffnen“, in der Online-IDE über „Workspace importieren“ oder in einer lokalen IDE öffnen.',
-        en: 'Saves all files of the project and the images the program loads as a ZIP file. It can be opened here with “Open”, in the Online-IDE with “Import workspace” or in a local IDE.' });
+        de: 'Speichert alle Dateien des Projekts als ZIP-Datei, dazu die Bilder, die das Programm lädt, und die Dateien, die die Seite neben dem Projekt anbietet. Sie lässt sich hier über „Öffnen“, in der Online-IDE über „Workspace importieren“ oder in einer lokalen IDE öffnen.',
+        en: 'Saves all files of the project as a ZIP file, together with the images the program loads and the files the page offers next to the project. It can be opened here with “Open”, in the Online-IDE with “Import workspace” or in a local IDE.' });
     static ExportLocalButton = () => lm({ de: 'Als ZIP speichern', en: 'Save as ZIP' });
     static ExportLocalPreparing = () => lm({ de: 'Die Datei wird zusammengestellt …', en: 'Putting the file together …' });
     static ExportJsonTitle = () => lm({ de: 'Als Workspace-Datei speichern (JSON)', en: 'Save as workspace file (JSON)' });
@@ -36,6 +36,20 @@ export class EmbeddedMessages {
     "de": "Bild- oder Tiled-Kartendatei hochladen",
     "en": "Upload image or Tiled map asset",
     })
+
+    static LinkedFileTooltip = (path: string) => lm({
+    "de": `${path} – liegt neben dieser Seite. Dein Programm kann die Datei laden; der Export nimmt sie mit.`,
+    "en": `${path} – lies next to this page. Your program can load it; the export takes it along.`,
+    })
+
+    static CopyPath = () => lm({
+    "de": "Pfad kopieren, um ihn im Programm einzufügen",
+    "en": "Copy the path to paste it into the program",
+    })
+
+    static CopyPathButton = () => lm({ de: "Pfad kopieren", en: "Copy path" });
+
+    static PathCopied = () => lm({ de: "kopiert", en: "copied" });
 
     static AssetAlreadyExists = (filename: string) => lm({
     "de": `Eine Datei namens ${filename} existiert bereits.`,

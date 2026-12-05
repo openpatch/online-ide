@@ -132,6 +132,24 @@ test('assets the program loads from next to the page, not from the workspace, go
     } finally { globalThis.fetch = fetch; }
 });
 
+test('a whole folder of assets is downloaded a few files at a time', async () => {
+    const fetch = globalThis.fetch;
+    const paths = Array.from({ length: 50 }, (_, i) => `assets/bild${i}.png`);
+    let running = 0, most = 0;
+    globalThis.fetch = (async (url: string) => {
+        running++; most = Math.max(most, running);
+        await new Promise(resolve => setTimeout(resolve, 1));
+        running--;
+        return url.endsWith('bild7.png') ? new Response('', { status: 404 }) : new Response(new Uint8Array([1]));
+    }) as any;
+    try {
+        const { files, missing } = await fetchProjectAssets(paths, path => 'https://book.example/' + path);
+        expect(files.size).toBe(49);
+        expect(missing).toEqual(['assets/bild7.png']);
+        expect(most).toBeLessThanOrEqual(8);
+    } finally { globalThis.fetch = fetch; }
+});
+
 test.each([
     ['plain Java', { language: 'Java', libraries: [] }],
     ['another library', { language: 'Java', libraries: ['zeichnen', 'nrw'] }],

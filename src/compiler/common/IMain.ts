@@ -46,6 +46,9 @@ export interface IMain {
      */
     getAssetBaseUrl?(): string | undefined;
 
+    /** Files next to the page a program may load by path, see MainEmbedded's `assetFiles`. */
+    getAssetFiles?(): string[];
+
     adjustWidthToWorld(): void;
 
     showFile(file?: CompilerFile): void;

@@ -42,7 +42,7 @@ import { SpritesheetData } from "../spritemanager/SpritesheetData.js";
 import { GUIFile } from "../workspace/File.js";
 import { Workspace } from "../workspace/Workspace.js";
 import { ExportedWorkspace, WorkspaceExporter } from "../workspace/WorkspaceImporterExporter.js";
-import { exportProjectZip, fetchProjectAssets, importProjectZip, isProjectZipName, isScratchProject, projectZipBaseName, referencedAssetPaths, STUDIO_EXTENSION, workspacePaths } from '../workspace/PortableProject';
+import { exportProjectZip, fetchProjectAssets, importProjectZip, isProjectZipName, isScratchProject, projectPath, projectZipBaseName, referencedAssetPaths, STUDIO_EXTENSION, workspacePaths } from '../workspace/PortableProject';
 import { requestedAssetPaths, resolveAssetUrl, setAssetBase } from '../../compiler/java/runtime/graphics/scratch/ScratchAssetUrls';
 import { configFromURLParameters, sharedWorkspaceIdFromURL } from "./EmbeddedURLConfig.js";
 import { showURLParametersPanel } from "./EmbeddedURLParametersPanel.js";
@@ -121,6 +121,22 @@ export type JavaOnlineConfig = {
      * Left out, relative paths start from the page.
      */
     assetBaseUrl?: string,
+
+    /**
+     * Files next to the page a program may load, as paths from `assetBaseUrl`
+     * ("assets/actor/held.png"). The file list shows them in their folders,
+     * read-only, and the project export takes all of them along, not just the
+     * ones the program names. Nothing is downloaded until it is opened or
+     * exported, so a folder of a thousand pictures costs the page nothing.
+     */
+    assetFiles?: string[],
+
+    /**
+     * The id of an element on the page whose text is a JSON array of such
+     * paths. A page with many IDEs sharing one folder (Hyperbook) writes the
+     * list once instead of into every IDE's configuration.
+     */
+    assetFilesFrom?: string,
 
     /**
      * "dark" or "light" — the same two themes the full IDE offers under
@@ -1036,11 +1052,17 @@ export class MainEmbedded implements MainBase {
         const workspace = await WorkspaceExporter.exportWorkspace(this.currentWorkspace);
         setAssetBase(this.getAssetBaseUrl());
         const literals = referencedAssetPaths(workspace);
-        const { files, missing } = await fetchProjectAssets(referencedAssetPaths(workspace, requestedAssetPaths()), resolveAssetUrl);
+        const referenced = await fetchProjectAssets(referencedAssetPaths(workspace, requestedAssetPaths()), resolveAssetUrl);
+        // every file the page offers goes along, whether the program names it
+        // yet or not; a file of the workspace by the same path wins
+        const own = new Set([...workspacePaths(workspace).values()].map(path => path.toLowerCase()));
+        const offered = this.getAssetFiles().filter(path => !own.has(path.toLowerCase()) && !referenced.files.has(path));
+        const linked = await fetchProjectAssets(offered, path => this.assetFileUrl(path));
+        const files = new Map([...referenced.files, ...linked.files]);
         const bytes = await exportProjectZip(workspace, files);
         downloadFile(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), name, true);
         // a path a run merely tried (a built-in costume name, say) is no loss
-        return missing.filter(path => literals.includes(path));
+        return [...referenced.missing.filter(path => literals.includes(path)), ...linked.missing].sort();
     }
 
     /**
@@ -1328,6 +1350,40 @@ export class MainEmbedded implements MainBase {
 
     getAssetBaseUrl(): string | undefined {
         return this.config.assetBaseUrl;
+    }
+
+    private assetFiles?: string[];
+
+    /** The files next to the page the configuration names, see `assetFiles`. */
+    getAssetFiles(): string[] {
+        if (this.assetFiles) return this.assetFiles;
+        const paths = [...(this.config.assetFiles ?? [])];
+        if (this.config.assetFilesFrom) {
+            try {
+                const listed = JSON.parse(document.getElementById(this.config.assetFilesFrom)?.textContent || "[]");
+                if (Array.isArray(listed)) paths.push(...listed);
+            } catch (e) {
+                console.warn(`Online-IDE: the file list ${this.config.assetFilesFrom} is not a JSON array`, e);
+            }
+        }
+        const clean = paths.filter(path => typeof path === "string")
+            .map(path => path.replace(/^\.\//, "").replace(/^\/+/, ""))
+            // what a ZIP cannot hold would break the export, and has no place in the tree
+            .filter(path => { try { return !!projectPath(path); } catch { return false; } });
+        return this.assetFiles = [...new Set(clean)].sort();
+    }
+
+    /** Where a path of `getAssetFiles()` is downloaded from. */
+    assetFileUrl(path: string): string {
+        try {
+            // as ScratchAssetUrls reads it: the base names a folder
+            const assetBase = this.config.assetBaseUrl;
+            if (!assetBase) return new URL(path, document.baseURI).href;
+            const folder = assetBase.endsWith("/") ? assetBase : assetBase + "/";
+            return new URL(path, new URL(folder, document.baseURI)).href;
+        } catch (e) {
+            return path;
+        }
     }
 
     getCompiler(): Compiler {

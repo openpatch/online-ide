@@ -195,6 +195,43 @@
         object-fit: contain;
     }
 
+    /* a file next to the page: its path under the picture */
+    .joe_hintDiv.joe_assetPreview>.joe_assetPreviewPath {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 4px;
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        user-select: text;
+    }
+
+    .joe_hintDiv.joe_assetPreview>.joe_assetPreviewPath>span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .joe_hintDiv.joe_assetPreview .joe_assetPreviewCopy {
+        flex-shrink: 0;
+        font: inherit;
+        padding: 1px 8px;
+        cursor: pointer;
+        color: inherit;
+        background: transparent;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+    }
+
+    .joe_hintDiv.joe_assetPreview>.joe_assetPreviewPath~img,
+    .joe_hintDiv.joe_assetPreview>img:has(~.joe_assetPreviewPath) {
+        height: calc(100% - 36px);
+    }
+
     .joe_hintDiv code {
         font-size: 14pt;
         background-color: transparent;

@@ -11,10 +11,32 @@ import * as monaco from 'monaco-editor'
 import { Treeview } from "../../tools/components/treeview/Treeview.js";
 import { ProgrammingLanguageData } from "../../compiler/common/programminglanguage/ProgrammingLanguageData.js";
 import { isAssetFile, readBrowserFileAsDataUrl } from "../workspace/AssetFile.js";
+import { TreeviewNode } from "../../tools/components/treeview/TreeviewNode.js";
+
+/**
+ * A file or folder next to the page that the page offers to programs (see
+ * MainEmbedded's `assetFiles`). It is not part of the workspace - not compiled,
+ * saved or editable - and is only downloaded when it is opened.
+ */
+export class LinkedFile {
+    constructor(public path: string, public name: string, public isFolder: boolean, public parentPath?: string) { }
+}
+
+type ExplorerEntry = GUIFile | LinkedFile;
+
+function isLinked(entry: ExplorerEntry | null | undefined): entry is LinkedFile {
+    return entry instanceof LinkedFile;
+}
+
+const LINKED_IMAGE = /\.(png|jpe?g|gif|webp|bmp|svg|ico|avif)$/i;
+const LINKED_AUDIO = /\.(wav|mp3|ogg|opus|flac|m4a|aac)$/i;
 
 export class EmbeddedFileExplorer {
 
-    public treeview: Treeview<GUIFile, number>;
+    public treeview: Treeview<ExplorerEntry, number | string>;
+
+    /** Markdown hints may not be renamed, but they may be deleted. */
+    private renameProtected: WeakSet<GUIFile> = new WeakSet();
 
     constructor(private $fileListDiv: JQuery<HTMLElement>, private main: MainEmbedded) {
 
@@ -28,9 +50,14 @@ export class EmbeddedFileExplorer {
             buttonAddElements: true,
             buttonAddElementsCaption: "Dateien hinzufügen",
             buttonAddFolders: false,
-            comparator: ((a, b) => a.name.localeCompare(b.name)),
-            keyExtractor: (file) => file.id,
-            parentKeyExtractor: (file) => file.parent_folder_id,
+            // folders first, as a file manager lists them
+            comparator: ((a, b) => (+!!b.isFolder - +!!a.isFolder) || a.name.localeCompare(b.name)),
+            keyExtractor: (entry) => isLinked(entry) ? "linked:" + entry.path : entry.id,
+            parentKeyExtractor: (entry) => isLinked(entry)
+                ? (entry.parentPath ? "linked:" + entry.parentPath : undefined)
+                : entry.parent_folder_id,
+            // read when the node is built, so a linked file gets no delete button
+            readOnlyExtractor: (entry) => isLinked(entry) || this.renameProtected.has(entry),
             withDeleteButtons: true,
             confirmDelete: true,
             orderBy: "comparator",
@@ -50,6 +77,7 @@ export class EmbeddedFileExplorer {
         }
 
         this.treeview.renameCallback = async (file, newName, node): Promise<{ correctedName: string; success: boolean; }> => {
+            if (isLinked(file)) return { correctedName: file.name, success: false };
             if(file.readOnly) {
                 alert("Diese Datei ist schreibgeschützt und kann nicht umbenannt werden.");
                 return { correctedName: file.name, success: false };
@@ -65,11 +93,12 @@ export class EmbeddedFileExplorer {
         }
 
         this.treeview.deleteCallback = async (file, node) => {
+            if (isLinked(file)) return false;
             if(file.readOnly) {
                 alert("Diese Datei ist schreibgeschützt und kann nicht gelöscht werden.");
                 return false;
             }
-            let files = this.treeview.nodes.filter(node => !node.isRootNode() && node.externalObject != file).map(node => node.externalObject);
+            let files = this.getFiles().filter(other => other != file);
             this.main.removeFile(file);
             if (node?.hasFocus) {
                 if (files.length > 0) {
@@ -78,13 +107,14 @@ export class EmbeddedFileExplorer {
                     this.selectFirstFileIfPresent();
                 }
             }
-            this.treeview.nodes.forEach(node => node.externalObject?.setSaved(false));
+            this.getFiles().forEach(other => other.setSaved(false));
             this.main.showResetButton();
             return true;
         }
 
-        this.treeview.nodeClickedCallback = (file) => {
-            this.selectFile(file, false);
+        this.treeview.nodeClickedCallback = (entry) => {
+            if (isLinked(entry)) this.showLinkedFile(entry);
+            else this.selectFile(entry, false);
         }
 
         this.treeview.captionLineAddIconButton(
@@ -94,7 +124,7 @@ export class EmbeddedFileExplorer {
     }
 
     selectFirstFileIfPresent() {
-        const firstFile = this.treeview.nodes.find(node => node.externalObject && !node.externalObject.isFolder);
+        const firstFile = this.treeview.nodes.find(node => node.externalObject && !isLinked(node.externalObject) && !node.externalObject.isFolder);
         if (firstFile) {
             this.treeview.selectNodeAndSetFocus(firstFile, true);
         } else {
@@ -122,6 +152,96 @@ export class EmbeddedFileExplorer {
     removeAllFiles() {
         this.treeview.clear();
         this.main.getMainEditor().setModel(null);
+        this.addLinkedFiles();
+    }
+
+    /**
+     * Shows the files the page offers in their folders. Only the top level is
+     * built now; a folder fills in when it is first opened, so a thousand
+     * pictures do not cost a thousand nodes before anybody looks at them.
+     */
+    private addLinkedFiles() {
+        const paths = this.main.getAssetFiles();
+        if (paths.length == 0) return;
+
+        const children = new Map<string, LinkedFile[]>();
+        const seen = new Set<string>();
+        for (const path of paths) {
+            const parts = path.split("/");
+            for (let i = 0; i < parts.length; i++) {
+                const entryPath = parts.slice(0, i + 1).join("/");
+                if (seen.has(entryPath)) continue;
+                seen.add(entryPath);
+                const parentPath = i > 0 ? parts.slice(0, i).join("/") : "";
+                const entry = new LinkedFile(entryPath, parts[i], i < parts.length - 1, parentPath || undefined);
+                if (!children.has(parentPath)) children.set(parentPath, []);
+                children.get(parentPath)!.push(entry);
+            }
+        }
+        this.addLinkedEntries(children.get("") ?? [], children);
+    }
+
+    private addLinkedEntries(entries: LinkedFile[], children: Map<string, LinkedFile[]>) {
+        for (const entry of entries) {
+            const iconClass = entry.isFolder ? undefined
+                : FileTypeManager.filenameToFileType(entry.name, this.main.getCurrentProgrammingLanguage()).iconclass;
+            const node: TreeviewNode<ExplorerEntry, number | string> = this.treeview.addNode(entry.isFolder, entry.name, iconClass, entry);
+            node.setTooltip(EmbeddedMessages.LinkedFileTooltip(entry.path));
+            if (!entry.isFolder) this.addCopyPathButton(node, () => entry.path);
+            if (entry.isFolder) {
+                node.collapse();
+                node.addExpandListener(() => this.addLinkedEntries(children.get(entry.path) ?? [], children), true);
+            }
+        }
+    }
+
+    /**
+     * A button that copies the path a program loads the file by, so that it
+     * need not be typed: `addCostume("held", "assets/actor/held.png")`.
+     */
+    private addCopyPathButton(node: TreeviewNode<ExplorerEntry, number | string>, path: () => string) {
+        node.addIconButton("img_copy-dark", () => this.copyPath(path()).then(copied => {
+            if (!copied) return;
+            node.setRightPartOfCaptionErrors(EmbeddedMessages.PathCopied());
+            setTimeout(() => node.setRightPartOfCaptionErrors(""), 1500);
+        }), EmbeddedMessages.CopyPath());
+    }
+
+    /** The clipboard is not always allowed (an iframe without permission, plain http). */
+    private copyPath(path: string): Promise<boolean> {
+        return navigator.clipboard?.writeText(path).then(() => true, () => false) ?? Promise.resolve(false);
+    }
+
+    /** The path under a preview, with a button to copy it. */
+    private previewPath(path: string): JQuery<HTMLElement> {
+        const $line = jQuery('<div class="joe_assetPreviewPath"></div>');
+        const $button = jQuery('<button type="button" class="joe_assetPreviewCopy"></button>').text(EmbeddedMessages.CopyPathButton());
+        $button.on('click', async () => {
+            if (await this.copyPath(path)) {
+                $button.text(EmbeddedMessages.PathCopied());
+                setTimeout(() => $button.text(EmbeddedMessages.CopyPathButton()), 1500);
+            } else {
+                // select it, so that it can be copied by hand
+                const range = document.createRange();
+                range.selectNodeContents($text[0]);
+                window.getSelection()?.removeAllRanges();
+                window.getSelection()?.addRange(range);
+            }
+        });
+        const $text = jQuery('<span></span>').text(path);
+        return $line.append($button, $text);
+    }
+
+    /** Shows a file the page offers: a picture or a sound right here, anything else as a link. */
+    private showLinkedFile(entry: LinkedFile) {
+        if (entry.isFolder) return;
+        const url = this.main.assetFileUrl(entry.path);
+        this.main.$monacoDiv.hide();
+        const preview = this.main.$hintDiv.addClass("joe_assetPreview").show().empty();
+        if (LINKED_IMAGE.test(entry.name)) preview.append(jQuery('<img alt="">').attr('src', url).attr('alt', entry.path));
+        else if (LINKED_AUDIO.test(entry.name)) preview.append(jQuery('<audio controls></audio>').attr('src', url));
+        else preview.append(jQuery('<a target="_blank" rel="noopener"></a>').text(entry.path).attr('href', url));
+        preview.append(this.previewPath(entry.path));
     }
 
 
@@ -129,15 +249,23 @@ export class EmbeddedFileExplorer {
 
         let fileType = FileTypeManager.filenameToFileType(file.name, this.main.getCurrentProgrammingLanguage());
         let iconclass = fileType.iconclass;
-        let node = this.treeview.addNode(file.isFolder, file.name, iconclass, file);
-        node.readOnly = fileType.suffix == ".md";
+        const node = this.treeview.addNode(file.isFolder, file.name, iconclass, file);
+        if (!file.isFolder && !/\.(java|md)$/i.test(file.name)) this.addCopyPathButton(node, () => this.workspacePath(file));
+        // after the node is built, so that it keeps its delete button
+        if (fileType.suffix == ".md") this.renameProtected.add(file);
 
+    }
+
+    /** The path a program loads a workspace file by. */
+    private workspacePath(file: GUIFile): string {
+        const workspace = this.main.getCurrentWorkspace();
+        return workspace ? [...workspace.getPath(file), file.name].join("/") : file.name;
     }
 
     removeFile(file: GUIFile, focusFirstFileSubsequently: boolean = true) {
         this.treeview.removeElementAndItsFolderContents(file);
         this.selectFirstFileIfPresent();
-        this.treeview.nodes.forEach(node => node.externalObject?.setSaved(false));
+        this.getFiles().forEach(other => other.setSaved(false));
     }
 
     selectFile(file: GUIFile, focusEditorSubsequently: boolean = true) {
@@ -151,6 +279,7 @@ export class EmbeddedFileExplorer {
             if (url.startsWith('data:image/')) preview.append(jQuery('<img alt="">').attr('src', url).attr('alt', file.name));
             else if (url.startsWith('data:audio/')) preview.append(jQuery('<audio controls></audio>').attr('src', url));
             else preview.append(jQuery('<a></a>').text(file.name).attr('href', url).attr('download', file.name));
+            preview.append(this.previewPath(this.workspacePath(file)));
             return;
         }
 
@@ -264,14 +393,16 @@ export class EmbeddedFileExplorer {
     }
 
 
-    getFiles() {
-        return this.treeview.nodes.filter(node => !node.isRootNode() && node.externalObject).map(node => node.externalObject);
+    /** The workspace's files the list shows, without the ones the page offers. */
+    getFiles(): GUIFile[] {
+        return this.treeview.nodes.filter(node => !node.isRootNode() && node.externalObject && !isLinked(node.externalObject))
+            .map(node => node.externalObject as GUIFile);
     }
 
     markFilesAsStartable(files: GUIFile[], active: boolean) {
-        for (let node of this.treeview.nodes.filter(node1 => !node1.isRootNode())) {
+        for (let node of this.treeview.nodes.filter(node1 => !node1.isRootNode() && !isLinked(node1.externalObject))) {
             let startButton = node.getIconButtonByTag("Start");
-            let file = node.externalObject;
+            let file = node.externalObject as GUIFile;
             if (!startButton) startButton = node.addIconButton("img_start-dark", () => {
                 this.main.onStartFileClicked(file);
             }, "Starte das in dieser Datei enthaltene Hauptprogramm", true);

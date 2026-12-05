@@ -136,14 +136,19 @@ export async function fetchProjectAssets(paths: string[], resolve: (path: string
     Promise<{ files: Map<string, Uint8Array>, missing: string[] }> {
     const files = new Map<string, Uint8Array>();
     const missing: string[] = [];
-    await Promise.all(paths.map(async path => {
-        try {
-            const response = await fetch(resolve(path));
-            // a dev server or SPA host answers an unknown path with its index page
-            if (!response.ok || /text\/html/i.test(response.headers.get('content-type') ?? '')) throw new Error(String(response.status));
-            files.set(path, new Uint8Array(await response.arrayBuffer()));
-        } catch { missing.push(path); }
-    }));
+    // a few at a time: a whole folder of pictures may come along
+    const queue = paths.slice();
+    const worker = async () => {
+        for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+            try {
+                const response = await fetch(resolve(path));
+                // a dev server or SPA host answers an unknown path with its index page
+                if (!response.ok || /text\/html/i.test(response.headers.get('content-type') ?? '')) throw new Error(String(response.status));
+                files.set(path, new Uint8Array(await response.arrayBuffer()));
+            } catch { missing.push(path); }
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
     return { files, missing: missing.sort() };
 }
 
