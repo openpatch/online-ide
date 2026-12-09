@@ -57,7 +57,11 @@ export class KeyboardManager {
             // somebody types into a text field, e.g. the program's input line, where
             // the space belongs to what is typed and the arrows move the cursor
             let target = e.target as HTMLElement | null;
-            let typingIntoField = target != null && (target.tagName == "INPUT" || target.tagName == "TEXTAREA" || target.isContentEditable);
+            // Monaco types into a <div class="native-edit-context"> (EditContext API, Chrome)
+            // instead of a <textarea>, and several IDEs on one page all listen on <html>,
+            // so any Monaco editor - this one's, another IDE's, the console - counts as a field.
+            let typingIntoField = target != null && (target.tagName == "INPUT" || target.tagName == "TEXTAREA"
+                || target.isContentEditable || target.closest?.(".monaco-editor") != null);
             if (this.main.isEmbedded() && this.main.getInterpreter().scheduler.state == SchedulerState.running
                 && !this.main.getMainEditor().hasTextFocus() && !typingIntoField) {
                 if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(e.key) >= 0) {
@@ -168,15 +172,18 @@ export class KeyboardManager {
     }
 
     removeKeyPressedListener(listener: KeyPressedListener) {
-        this.keyPressedCallbacks.splice(this.keyPressedCallbacks.indexOf(listener), 1);
+        let index = this.keyPressedCallbacks.indexOf(listener);
+        if (index >= 0) this.keyPressedCallbacks.splice(index, 1);
     }
 
     removeKeyUpListener(listener: KeyUpListener) {
-        this.keyUpCallbacks.splice(this.keyUpCallbacks.indexOf(listener), 1);
+        let index = this.keyUpCallbacks.indexOf(listener);
+        if (index >= 0) this.keyUpCallbacks.splice(index, 1);
     }
 
     removeKeyDownListener(listener: KeyDownListener) {
-        this.keyDownCallbacks.splice(this.keyDownCallbacks.indexOf(listener), 1);
+        let index = this.keyDownCallbacks.indexOf(listener);
+        if (index >= 0) this.keyDownCallbacks.splice(index, 1);
     }
 
 }
